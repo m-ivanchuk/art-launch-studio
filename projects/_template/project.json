@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "slug": "_template",
+  "title": "My Art Project",
+  "subtitle": "Daily Art & Animation Series",
+  "handle": "@myartproject",
+  "watermark": "MY ART PROJECT",
+  "launch_date": "2027-01-01",
+  "total_days": 100,
+  "publish_time_utc": "16:00:00Z",
+  "default_hashtags": ["#artproject", "#2danimation", "#digitalart"],
+  "youtube_url": "https://youtube.com/@myartproject",
+  "platforms": {
+    "youtube": { "enabled": true, "mode": "autopilot", "format": "9:16" },
+    "instagram": { "enabled": true, "mode": "autopilot", "format": "9:16" },
+    "threads": { "enabled": true, "mode": "autopilot", "format": "1:1" },
+    "bluesky": { "enabled": true, "mode": "autopilot", "format": "1:1" },
+    "pinterest": { "enabled": true, "mode": "manual", "format": "9:16" },
+    "tiktok": { "enabled": true, "mode": "manual", "format": "9:16" }
+  }
+}

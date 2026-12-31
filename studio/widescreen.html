@@ -1,0 +1,2560 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>Art Launch Studio — 16:9 Widescreen Studio</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0c10;
+    --card: #141721;
+    --card-2: #0f1119;
+    --border: #252938;
+    --border-hi: #3f4660;
+    --text: #eef0f6;
+    --muted: #8f96ad;
+    --accent: #7c5cff;
+    --cyan: #06b6d4;
+    --violet: #a855f7;
+    --green: #22c55e;
+    --orange: #f97316;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --scrollbar-track: #10121a;
+    --scrollbar-thumb: #3b425c;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    scrollbar-gutter: stable;
+    accent-color: var(--accent);
+  }
+  @supports not (scrollbar-color: auto) {
+    html, .scroller { scrollbar-width: auto; }
+    html::-webkit-scrollbar, .scroller::-webkit-scrollbar { width: 10px; height: 10px; }
+    html::-webkit-scrollbar-thumb, .scroller::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 6px; }
+    html::-webkit-scrollbar-track, .scroller::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+  }
+  img, video { display: block; max-inline-size: 100%; }
+
+  header {
+    position: sticky; top: 0; z-index: 60;
+    background: rgba(11, 12, 16, 0.96);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding-block: 11px 10px;
+    padding-inline: 18px;
+  }
+  .top-row {
+    display: flex; flex-wrap: wrap; align-items: safe center;
+    justify-content: space-between; gap: 10px;
+  }
+  h1 {
+    margin: 0; font-size: 16.5px; font-weight: 700;
+    display: flex; align-items: safe center; gap: 9px; flex-wrap: wrap;
+  }
+  .mode-pill {
+    font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--card); color: var(--muted);
+  }
+  .mode-pill.live { border-color: rgba(34,197,94,0.5); background: rgba(34,197,94,0.14); color: #86efac; }
+  .mode-pill.offline { border-color: rgba(245,158,11,0.5); background: rgba(245,158,11,0.12); color: #fcd34d; }
+
+  .nav-links {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: safe center;
+  }
+  .top-actions {
+    display: flex; flex-wrap: wrap; gap: 7px; align-items: safe center;
+    margin-inline-start: auto;
+  }
+
+  .offline-banner {
+    margin-block-start: 8px; padding: 7px 11px; border-radius: 9px;
+    background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.35);
+    font-size: 12px; color: #fde68a; display: none;
+    align-items: safe center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .offline-banner code {
+    background: rgba(0,0,0,0.45); padding: 2px 7px; border-radius: 5px; color: #fff;
+    font-family: ui-monospace, Menlo, monospace;
+  }
+
+  .batch-bar {
+    margin-block-start: 8px; padding: 8px 12px; border-radius: 9px;
+    background: rgba(124,92,255,0.13); border: 1px solid rgba(124,92,255,0.45);
+    display: none; align-items: safe center; gap: 12px; flex-wrap: wrap; font-size: 12px;
+  }
+  .batch-progress-track {
+    flex: 1 1 200px; block-size: 8px; border-radius: 999px;
+    background: rgba(255,255,255,0.08); overflow: clip;
+  }
+  .batch-progress-fill {
+    block-size: 100%; inline-size: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--cyan));
+    transition: inline-size 0.25s ease;
+  }
+
+  .summary-bar {
+    display: flex; flex-wrap: wrap; flex-wrap: balance; gap: 6px;
+    margin-block-start: 9px; align-items: safe center;
+  }
+  .sum-pill {
+    background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    padding: 4px 10px; border-radius: 9px; cursor: pointer; font-size: 11.8px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 5px; transition: background 0.12s, border-color 0.12s, color 0.12s;
+  }
+  .sum-pill:hover { border-color: #4b526a; color: var(--text); }
+  .sum-pill strong { color: var(--text); font-variant-numeric: tabular-nums; }
+  .sum-pill.active { background: #262b3d; border-color: #64748b; color: #fff; }
+  .sum-pill.p-crop.active { background: rgba(6,182,212,0.22); border-color: var(--cyan); color: #cffafe; }
+  .sum-pill.p-extend.active { background: rgba(124,92,255,0.24); border-color: var(--accent); color: #e9d5ff; }
+  .sum-pill.p-manual.active { background: rgba(249,115,22,0.24); border-color: var(--orange); color: #fed7aa; }
+  .sum-pill.p-native.active { background: rgba(168,85,247,0.24); border-color: var(--violet); color: #f3e8ff; }
+  .sum-pill.p-approved.active { background: rgba(34,197,94,0.22); border-color: var(--green); color: #bbf7d0; }
+  .sum-pill.p-rendered.active { background: rgba(34,197,94,0.26); border-color: #4ade80; color: #dcfce7; }
+  .sum-pill.p-stale.active { background: rgba(245,158,11,0.24); border-color: var(--amber); color: #fef3c7; }
+  .sum-pill.p-fx.active { background: rgba(236,72,153,0.24); border-color: #f472b6; color: #fce7f3; }
+
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 7px; margin-block-start: 8px;
+    padding-block-start: 8px; border-top: 1px solid rgba(255,255,255,0.06);
+    align-items: safe center;
+  }
+  input[type="search"], input[type="text"], select, textarea {
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 9px; border-radius: 8px; font-size: 12px; font-family: inherit;
+  }
+  input[type="search"] { min-inline-size: 220px; flex: 1 1 220px; max-inline-size: 360px; }
+
+  /* Brand-consistent native range slider */
+  input[type="range"] {
+    --slider-track-size: 5px;
+    --slider-thumb-size: 14px;
+    --slider-track-radius: 999px;
+    --slider-thumb-radius: 50%;
+    --slider-track-color: #2c3246;
+    --slider-fill-color: var(--accent);
+    --slider-thumb-color: #f3efff;
+    --slider-direction: to right;
+    --attr-min: attr(min type(<number>), 0);
+    --attr-max: attr(max type(<number>), 100);
+    --control-value: attr(value type(<number>), 50);
+    --slider-progress: calc(progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%);
+    appearance: none;
+    inline-size: 100%;
+    block-size: 20px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  @supports not (opacity: progress(1, 0, 100)) {
+    input[type="range"] {
+      --slider-progress: calc((var(--control-value) - var(--attr-min)) / max(0.0001, (var(--attr-max) - var(--attr-min))) * 100%);
+    }
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    block-size: var(--slider-track-size);
+    border: 0;
+    border-radius: var(--slider-track-radius);
+    background: linear-gradient(
+      var(--slider-direction),
+      var(--slider-fill-color) var(--slider-progress),
+      var(--slider-track-color) var(--slider-progress)
+    );
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    inline-size: var(--slider-thumb-size);
+    block-size: var(--slider-thumb-size);
+    margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+    border: 2px solid var(--slider-fill-color);
+    border-radius: var(--slider-thumb-radius);
+    background: var(--slider-thumb-color);
+  }
+  input[type="range"]::-moz-range-track {
+    block-size: var(--slider-track-size);
+    border: 0;
+    border-radius: var(--slider-track-radius);
+    background: var(--slider-track-color);
+  }
+  input[type="range"]::-moz-range-progress {
+    block-size: var(--slider-track-size);
+    border-radius: var(--slider-track-radius);
+    background: var(--slider-fill-color);
+  }
+  input[type="range"]::-moz-range-thumb {
+    inline-size: var(--slider-thumb-size);
+    block-size: var(--slider-thumb-size);
+    border: 2px solid var(--slider-fill-color);
+    border-radius: var(--slider-thumb-radius);
+    background: var(--slider-thumb-color);
+  }
+  input[type="range"]:focus-visible {
+    outline: 2px solid var(--slider-fill-color);
+    outline-offset: 2px;
+  }
+
+  /* Native switch control */
+  input[type="checkbox"][switch] {
+    accent-color: var(--accent);
+    margin: 0;
+    cursor: pointer;
+  }
+  input[type="checkbox"][switch]:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+  .switch-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  .switch-label:hover { color: var(--text); }
+
+  button.btn, a.btn {
+    background: #222636; border: 1px solid var(--border); color: var(--text);
+    padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 500;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    white-space: nowrap;
+  }
+  button.btn:hover, a.btn:hover { background: #2e3449; border-color: var(--border-hi); }
+  button.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.btn.primary { background: var(--green); border-color: var(--green); color: #051609; font-weight: 700; }
+  button.btn.primary:hover { background: #34d369; }
+  button.btn.accent { background: rgba(124,92,255,0.22); border-color: var(--accent); color: #e9d5ff; }
+  button.btn.accent:hover { background: rgba(124,92,255,0.34); }
+  button.btn.sm { padding: 4px 8px; font-size: 11px; border-radius: 6px; }
+  button.btn.xs { padding: 2px 6px; font-size: 10.5px; border-radius: 5px; }
+
+  main { padding-block: 16px 40px; padding-inline: 18px; }
+  .result-meta {
+    display: flex; align-items: safe center; justify-content: space-between; gap: 10px;
+    margin-block-end: 12px; font-size: 12px; color: var(--muted); flex-wrap: wrap;
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 14px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-inline-size: 0;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 380px auto 520px;
+  }
+  @supports not (content-visibility: auto) {
+    .card { contain: layout style paint; }
+  }
+  .card.is-approved { border-color: rgba(34,197,94,0.52); }
+  .card.is-stale { border-color: rgba(245,158,11,0.62); }
+  .card.is-manual { border-color: rgba(249,115,22,0.45); }
+
+  .card-head {
+    display: flex; align-items: safe center; justify-content: space-between; gap: 8px;
+    min-inline-size: 0;
+  }
+  .card-title {
+    font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 6px;
+    flex-wrap: wrap; min-inline-size: 0;
+  }
+  .meta-chip {
+    font-size: 10.5px; font-weight: 600; padding: 2px 6px; border-radius: 5px;
+    background: rgba(255,255,255,0.06); color: var(--muted); border: 1px solid rgba(255,255,255,0.08);
+    font-variant-numeric: tabular-nums;
+  }
+  .color-dot {
+    inline-size: 9px; block-size: 9px; border-radius: 999px; display: inline-block;
+    border: 1px solid rgba(255,255,255,0.35);
+  }
+  .status-badge {
+    font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    white-space: nowrap;
+  }
+  .status-badge.ok { background: rgba(34,197,94,0.18); color: #86efac; border: 1px solid rgba(34,197,94,0.45); }
+  .status-badge.stale { background: rgba(245,158,11,0.18); color: #fde68a; border: 1px solid rgba(245,158,11,0.5); }
+  .fx-chip {
+    font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 999px;
+    background: rgba(236,72,153,0.16); color: #fbcfe8; border: 1px solid rgba(244,114,182,0.42);
+    white-space: nowrap; max-inline-size: 100%; overflow: clip; text-overflow: ellipsis;
+  }
+
+  /* Preview stage */
+  .stage {
+    position: relative;
+    background: #07080b;
+    border-radius: 9px;
+    overflow: clip;
+    border: 1px solid rgba(255,255,255,0.08);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .stage.ratio-16x9 { aspect-ratio: 16 / 9; inline-size: 100%; }
+  .stage.ratio-sq { aspect-ratio: 16 / 9; inline-size: 100%; background: #0a0b10; }
+  .sq-frame {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    block-size: 100%;
+    max-inline-size: 100%;
+    overflow: clip;
+  }
+  .sq-frame img, .sq-frame video, .stage.ratio-16x9 img, .stage.ratio-16x9 video {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .stage.ratio-16x9 img.contain { object-fit: contain; }
+  .crop-overlay {
+    position: absolute;
+    inset-inline: 0;
+    block-size: 56.25%; /* 9 / 16 of square */
+    border-block: 2px solid var(--cyan);
+    box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.56);
+    pointer-events: none;
+  }
+  .stage-badge {
+    position: absolute;
+    inset-block-start: 7px;
+    inset-inline-start: 7px;
+    background: rgba(10,12,18,0.82);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.16);
+    pointer-events: none;
+  }
+  .stage-play {
+    position: absolute;
+    inset-block-end: 7px;
+    inset-inline-end: 7px;
+    background: rgba(10,12,18,0.82);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.2);
+    pointer-events: none;
+  }
+
+  .caption-line {
+    font-size: 11.8px; color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-clamp: 2;
+    overflow: clip;
+    min-block-size: 2.8em;
+  }
+
+  /* Primary mode buttons */
+  .flag-row {
+    display: flex; flex-wrap: wrap; gap: 5px;
+  }
+  .flag-btn {
+    flex: 1 1 auto;
+    background: var(--card-2); border: 1px solid var(--border); color: var(--muted);
+    padding: 6px 8px; border-radius: 7px; cursor: pointer; font-size: 11.5px; font-weight: 600;
+    text-align: center; transition: background 0.12s, border-color 0.12s, color 0.12s;
+  }
+  .flag-btn:hover { border-color: var(--border-hi); color: var(--text); }
+  .flag-btn.active.f-crop { background: rgba(6,182,212,0.22); border-color: var(--cyan); color: #cffafe; }
+  .flag-btn.active.f-extend { background: rgba(124,92,255,0.24); border-color: var(--accent); color: #ede9fe; }
+  .flag-btn.active.f-manual { background: rgba(249,115,22,0.22); border-color: var(--orange); color: #fed7aa; }
+  .flag-btn.active.f-native { background: rgba(168,85,247,0.24); border-color: var(--violet); color: #f3e8ff; }
+
+  .mode-panel {
+    background: var(--card-2);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 8px;
+    padding: 8px 9px;
+    display: flex; flex-direction: column; gap: 7px;
+    font-size: 11.5px;
+  }
+  .inline-row {
+    display: flex; align-items: safe center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .style-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+  .st-btn {
+    background: #171b27; border: 1px solid var(--border); color: var(--muted);
+    padding: 4px 8px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 600;
+  }
+  .st-btn:hover { color: var(--text); border-color: var(--border-hi); }
+  .st-btn.active { background: rgba(124,92,255,0.28); border-color: var(--accent); color: #fff; }
+  .hint-chip {
+    font-size: 10.5px; color: #a5b4fc; background: rgba(99,102,241,0.14);
+    border: 1px solid rgba(99,102,241,0.35); border-radius: 999px;
+    padding: 1px 7px; cursor: pointer;
+  }
+  .tune-details summary {
+    cursor: pointer; color: var(--muted); font-size: 11px; user-select: none;
+  }
+  .tune-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    margin-block-start: 7px;
+  }
+  .tune-field { display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; color: var(--muted); }
+  .tune-field strong { color: var(--text); font-variant-numeric: tabular-nums; }
+
+  .solid-row {
+    display: flex; align-items: safe center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    padding-block: 5px;
+    border-block: 1px solid rgba(255,255,255,0.06);
+  }
+  .solid-check {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11.5px; font-weight: 600; color: var(--text); cursor: pointer;
+    user-select: none;
+  }
+  .solid-check input[type="checkbox"] {
+    inline-size: 14px; block-size: 14px; margin: 0; cursor: pointer;
+  }
+  .solid-controls {
+    display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap;
+  }
+  input[type="color"] {
+    inline-size: 26px; block-size: 22px; padding: 1px;
+    border: 1px solid var(--border-hi); border-radius: 5px;
+    background: var(--card); cursor: pointer;
+  }
+  .swatch-btn {
+    inline-size: 22px; block-size: 22px; padding: 0;
+    border-radius: 5px; border: 1px solid var(--border-hi);
+    cursor: pointer; background: var(--card); color: var(--text);
+    font-size: 11px; line-height: 1;
+    display: inline-grid; place-items: center;
+  }
+  .swatch-btn:hover { border-color: #fff; }
+  .swatch-btn.active { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .hex-input {
+    inline-size: 82px; padding: 3px 6px; font-size: 11px;
+    font-family: ui-monospace, Menlo, monospace; text-transform: uppercase;
+  }
+
+  /* Source project strip */
+  .src-strip {
+    display: flex; flex-wrap: wrap; gap: 5px; align-items: center;
+    padding-block-start: 6px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .src-badge {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: #181c29; border: 1px solid var(--border); border-radius: 6px;
+    font-size: 10.5px; color: var(--text); max-inline-size: 100%; overflow: clip;
+  }
+  .src-badge.ext-aep { border-color: rgba(168,85,247,0.48); background: rgba(168,85,247,0.12); color: #e9d5ff; }
+  .src-badge.ext-psd, .src-badge.ext-psb { border-color: rgba(6,182,212,0.48); background: rgba(6,182,212,0.12); color: #cffafe; }
+  .src-badge.ext-fla { border-color: rgba(249,115,22,0.48); background: rgba(249,115,22,0.12); color: #fed7aa; }
+  .src-badge.ext-c4d { border-color: rgba(34,197,94,0.48); background: rgba(34,197,94,0.12); color: #bbf7d0; }
+  .src-badge.ext-169 { border-color: rgba(245,158,11,0.55); background: rgba(245,158,11,0.14); color: #fef3c7; }
+  .src-badge.ext-short { border-color: rgba(34,197,94,0.5); background: rgba(34,197,94,0.14); color: #bbf7d0; }
+  .src-badge button {
+    background: transparent; border: 0; color: inherit; cursor: pointer;
+    padding: 3px 6px; font-size: 10.5px; font-family: inherit;
+    white-space: nowrap; overflow: clip; text-overflow: ellipsis; max-inline-size: 195px;
+  }
+  .src-badge button:hover { background: rgba(255,255,255,0.08); }
+  .src-badge button.open-ico { padding: 3px 5px; border-inline-start: 1px solid rgba(255,255,255,0.12); opacity: 0.8; }
+
+  .card-foot {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: safe center;
+    margin-block-start: auto;
+    padding-block-start: 6px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .card-foot .grow { margin-inline-start: auto; display: flex; gap: 5px; align-items: center; }
+  .approve-btn.active { background: rgba(34,197,94,0.22); border-color: var(--green); color: #bbf7d0; font-weight: 700; }
+
+  /* Native Modal Inspector / Photo Studio Dialog */
+  dialog#inspector {
+    inline-size: min(1440px, 97vw);
+    max-block-size: 95dvh;
+    background: #11131c;
+    color: var(--text);
+    border: 1px solid var(--border-hi);
+    border-radius: 14px;
+    padding: 0;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.72);
+    overflow: auto;
+  }
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop {
+    background: rgba(5, 6, 10, 0.78);
+    backdrop-filter: blur(4px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+  .dlg-head {
+    position: sticky; top: 0; z-index: 15;
+    background: rgba(17,19,28,0.96); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex; align-items: safe center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .dlg-head h2 { margin: 0; font-size: 15.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .dlg-body {
+    padding: 14px 16px 18px;
+  }
+  .studio-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 390px;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 980px) {
+    .studio-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .studio-main {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-inline-size: 0;
+  }
+  .studio-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: safe center;
+    padding: 6px 9px;
+    border-radius: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+  .studio-toolbar .spacer { margin-inline-start: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .dlg-preview-wrap {
+    background: #06070a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: clip;
+    aspect-ratio: 16 / 9;
+    inline-size: 100%;
+    display: grid;
+    place-items: center;
+    position: relative;
+  }
+  .dlg-preview-wrap img, .dlg-preview-wrap video {
+    inline-size: 100%; block-size: 100%; object-fit: contain;
+  }
+  .mask-overlay {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+    z-index: 4;
+  }
+  .stage-spinner {
+    position: absolute;
+    inset-block-start: 10px;
+    inset-inline-end: 10px;
+    z-index: 5;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(15, 17, 25, 0.88);
+    border: 1px solid rgba(124, 92, 255, 0.55);
+    color: #e9d5ff;
+    display: none;
+    pointer-events: none;
+  }
+  .dlg-tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .dlg-controls-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;
+  }
+  .dlg-box {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 11px;
+    display: flex; flex-direction: column; gap: 8px; min-inline-size: 0;
+  }
+  .dlg-box h3 { margin: 0; font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+
+  /* Right-side Photo Studio Sidebar */
+  .studio-sidebar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-inline-size: 0;
+  }
+  .studio-head {
+    display: flex; align-items: safe center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    padding-block-end: 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .studio-head-title {
+    font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px;
+  }
+  .preset-strip {
+    display: flex; flex-wrap: wrap; gap: 5px;
+  }
+  .preset-pill {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: #1a1f2e; border: 1px solid var(--border); color: var(--text);
+    border-radius: 999px; font-size: 10.8px; font-weight: 500;
+    overflow: clip;
+  }
+  .preset-pill button {
+    background: transparent; border: 0; color: inherit; cursor: pointer;
+    padding: 3px 8px; font-size: 10.8px; font-family: inherit;
+  }
+  .preset-pill button:hover { background: rgba(124,92,255,0.22); }
+  .preset-pill button.del-preset {
+    padding: 3px 6px; border-inline-start: 1px solid rgba(255,255,255,0.1);
+    color: var(--muted);
+  }
+  .preset-pill button.del-preset:hover { background: rgba(239,68,68,0.28); color: #fecaca; }
+  .preset-save-row {
+    display: none; gap: 5px; align-items: center;
+  }
+  .preset-save-row.open { display: flex; }
+  .preset-save-row input { flex: 1 1 auto; min-inline-size: 0; padding: 4px 7px; font-size: 11.5px; }
+
+  .fx-section {
+    background: var(--card-2);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 9px;
+    overflow: clip;
+  }
+  .fx-section > summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 10px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    user-select: none;
+    background: rgba(255,255,255,0.025);
+  }
+  .fx-section > summary::-webkit-details-marker { display: none; }
+  .fx-section > summary::before {
+    content: "";
+    inline-size: 0;
+    block-size: 0;
+    border-inline-start: 5px solid var(--muted);
+    border-block: 4px solid transparent;
+    transition: rotate 0.16s ease;
+    flex-shrink: 0;
+  }
+  .fx-section[open] > summary::before { rotate: 90deg; }
+  .fx-section > summary:hover { background: rgba(255,255,255,0.05); }
+  .fx-section-body {
+    padding: 9px 10px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .fx-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 10px;
+  }
+  .fx-ctrl {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 10.8px;
+    color: var(--muted);
+    min-inline-size: 0;
+  }
+  .fx-ctrl-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .fx-ctrl-top strong {
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    font-size: 10.8px;
+  }
+  .fx-subhead {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #a5b4fc;
+    margin-block-start: 3px;
+    padding-block-start: 6px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .fx-cat-pills {
+    display: flex; flex-wrap: wrap; gap: 4px;
+  }
+  .fx-cat-btn {
+    background: #171b27; border: 1px solid var(--border); color: var(--muted);
+    padding: 2px 7px; border-radius: 999px; cursor: pointer; font-size: 10.2px; font-weight: 600;
+  }
+  .fx-cat-btn:hover { color: var(--text); }
+  .fx-cat-btn.active { background: rgba(124,92,255,0.28); border-color: var(--accent); color: #fff; }
+  .lut-row {
+    display: flex; gap: 4px; align-items: center;
+  }
+  .lut-row select {
+    flex: 1 1 auto; min-inline-size: 0; padding: 4px 6px; font-size: 11px;
+  }
+  .fx-btn-active {
+    background: rgba(245,158,11,0.24) !important;
+    border-color: var(--amber) !important;
+    color: #fef3c7 !important;
+  }
+
+  .toast {
+    position: fixed;
+    inset-block-end: 18px;
+    inset-inline-end: 18px;
+    z-index: 200;
+    background: #1b2030;
+    border: 1px solid var(--border-hi);
+    color: var(--text);
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+    display: none;
+    max-inline-size: 420px;
+  }
+  .toast.err { border-color: var(--red); background: rgba(127,29,29,0.92); color: #fecaca; }
+  .toast.ok { border-color: var(--green); }
+  .empty-state {
+    grid-column: 1 / -1;
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+  }
+</style>
+<link rel="stylesheet" href="/studio/studio_nav.css">
+<script src="/studio/studio_nav.js" defer></script>
+</head>
+<body>
+
+<header>
+  <div class="top-row">
+    <h1>
+      🎬 16:9 Widescreen Studio
+      <span id="modePill" class="mode-pill">Подключение…</span>
+    </h1>
+    <nav class="nav-links" aria-label="Навигация студии">
+      <a class="btn sm" href="/review/index.html">Review</a>
+      <a class="btn sm" href="/review/plan.html">Plan</a>
+      <a class="btn sm" href="/review/sound.html">Sound</a>
+    </nav>
+    <div class="top-actions">
+      <button id="btnBatchRender" class="btn primary" type="button">🎬 Рендер утверждённых (0)</button>
+      <button id="btnOpenOutDir" class="btn" type="button">📂 output/widescreen_16x9</button>
+      <button id="btnRescanSources" class="btn" type="button" title="Пересканировать HQ_SOURCES на наличие AE/PSD/FLA/C4D и 1920×1080 бэкапов">🔄 Обновить AE/PSD</button>
+    </div>
+  </div>
+
+  <div id="offlineBanner" class="offline-banner">
+    <span>⚠️ Страница открыта без локального сервера. Запусти в терминале: <code>python3 scripts/review_server.py --page widescreen</code></span>
+  </div>
+
+  <div id="batchBar" class="batch-bar">
+    <strong id="batchLabel">Рендер…</strong>
+    <div class="batch-progress-track"><div id="batchFill" class="batch-progress-fill"></div></div>
+    <span id="batchCounts">0 / 0</span>
+  </div>
+
+  <div id="summaryBar" class="summary-bar" role="group" aria-label="Фильтры по статусу"></div>
+
+  <div class="controls">
+    <input id="searchInput" type="search" placeholder="Поиск: день, подпись, #тег, файл, AE/PSD…">
+    <select id="monthSelect" aria-label="Месяц">
+      <option value="">Все месяцы</option>
+    </select>
+    <select id="colorSelect" aria-label="Цвет для компиляций">
+      <option value="">Все цвета</option>
+      <option value="Red">🔴 Красные</option>
+      <option value="Orange">🟠 Оранжевые</option>
+      <option value="Yellow">🟡 Жёлтые</option>
+      <option value="Green">🟢 Зелёные</option>
+      <option value="Cyan/Teal">🩵 Бирюзовые</option>
+      <option value="Blue">🔵 Синие</option>
+      <option value="Purple/Pink">🟣 Фиолетовые/розовые</option>
+      <option value="Neutral/B&W">⚪ Ч/Б и нейтральные</option>
+    </select>
+    <select id="sortSelect" aria-label="Сортировка">
+      <option value="day_asc">По дню (1 → 365)</option>
+      <option value="day_desc">По дню (365 → 1)</option>
+      <option value="projects_first">Сначала с AE/PSD</option>
+      <option value="native_first">Сначала 16:9 бэкапы</option>
+      <option value="rendered_first">Сначала готовые 16:9</option>
+    </select>
+    <label class="switch-label" title="Скрыть ролики со статусом «✅ 16:9 готов» (требующие перерендера останутся видимыми)">
+      <input id="hideRenderedToggle" type="checkbox" switch>
+      Скрыть готовые
+    </label>
+    <button id="btnResetFilters" class="btn sm" type="button">Сброс фильтров</button>
+  </div>
+</header>
+
+<main>
+  <div class="result-meta">
+    <span id="resultCount">Загрузка…</span>
+    <span id="sourceStatsMeta"></span>
+  </div>
+  <div id="cardGrid" class="card-grid"></div>
+</main>
+
+<dialog id="inspector" closedby="any" aria-labelledby="inspector-title">
+  <div class="dlg-head">
+    <h2 id="inspector-title">День</h2>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <button id="dlgPrev" class="btn sm" type="button">← Пред.</button>
+      <button id="dlgNext" class="btn sm" type="button">След. →</button>
+      <form method="dialog" style="margin:0"><button class="btn sm" value="close" type="submit">✕ Закрыть</button></form>
+    </div>
+  </div>
+  <div class="dlg-body">
+    <div class="studio-layout">
+      <div class="studio-main">
+        <div class="dlg-tabs">
+          <button class="btn sm" data-view="anim" type="button">▶ Анимация 16:9 (1/4)</button>
+          <button class="btn sm" data-view="preview" type="button">👁 Стоп-кадр 16:9</button>
+          <button class="btn sm" data-view="rendered" type="button" id="dlgViewRendered">🎬 Готовый MP4 16:9 (со звуком)</button>
+          <button class="btn sm" data-view="short" type="button" id="dlgViewShort">📱 Shorts 9:16</button>
+          <button class="btn sm" data-view="source" type="button">⬛ Исходник 1:1</button>
+          <button class="btn sm" id="dlgRefreshPreview" type="button">↻ Обновить</button>
+          <span id="dlgPreviewStatus" style="font-size:11.5px;color:var(--muted);margin-inline-start:auto"></span>
+        </div>
+
+        <div class="studio-toolbar">
+          <button id="dlgBypassBtn" class="btn xs" type="button" title="Временно показать картинку без Post-FX (настройки не удаляются)">👁 Оригинал (A/B)</button>
+          <label class="switch-label" title="Показать границы защитной маски и растушёвки">
+            <input id="dlgShowMask" type="checkbox" switch>
+            Показать маску
+          </label>
+          <div class="spacer">
+            <button id="dlgCopyFx" class="btn xs" type="button" title="Скопировать все настройки Post-FX">📋 Копировать FX</button>
+            <button id="dlgPasteFx" class="btn xs" type="button" disabled title="Вставить скопированные настройки Post-FX">📥 Вставить FX</button>
+          </div>
+        </div>
+
+        <div class="dlg-preview-wrap" id="dlgPreviewContainer">
+          <div id="dlgStage" style="inline-size:100%;block-size:100%;display:grid;place-items:center"></div>
+          <svg id="dlgMaskOverlay" class="mask-overlay" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" style="display:none" aria-hidden="true"></svg>
+          <span id="dlgStageSpinner" class="stage-spinner">⏳ Рендер…</span>
+        </div>
+
+        <div class="dlg-controls-grid">
+          <div class="dlg-box">
+            <h3>Режим и кадрирование</h3>
+            <div id="dlgFlagRow" class="flag-row"></div>
+            <div id="dlgModeDetails" style="display:flex;flex-direction:column;gap:8px;font-size:12px"></div>
+          </div>
+          <div class="dlg-box">
+            <h3>Исходники (AE / PSD / FLA / 16:9)</h3>
+            <div id="dlgProjects" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+            <label style="font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;gap:4px;margin-block-start:4px">
+              Заметка (для себя / по теме компиляции)
+              <textarea id="dlgNote" rows="2" placeholder="Например: спорт, дорисовать небо справа в AE…"></textarea>
+            </label>
+          </div>
+          <div class="dlg-box">
+            <h3>Утверждение и рендер 16:9</h3>
+            <div id="dlgRenderMeta" style="font-size:12px;color:var(--muted)"></div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;margin-block-start:auto">
+              <button id="dlgApproveBtn" class="btn approve-btn" type="button">✓ Утвердить</button>
+              <button id="dlgRenderBtn" class="btn primary" type="button">🎬 Рендер 16:9</button>
+              <button id="dlgRevealRendered" class="btn" type="button" style="display:none">📂 Показать MP4</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="studio-sidebar" id="studioSidebar" aria-label="Фотостудия Post-FX">
+        <div class="studio-head">
+          <span class="studio-head-title">🎨 Фотостудия (Post-FX)</span>
+          <div style="display:flex;gap:4px">
+            <button id="fxToggleSavePreset" class="btn xs accent" type="button">+ Пресет</button>
+            <button id="fxResetAll" class="btn xs" type="button" title="Выключить все эффекты">↺ Сброс FX</button>
+          </div>
+        </div>
+
+        <div id="fxSavePresetRow" class="preset-save-row">
+          <input id="fxPresetNameInput" type="text" maxlength="48" placeholder="Название пресета…">
+          <button id="fxSavePresetConfirm" class="btn xs primary" type="button">Сохранить</button>
+          <button id="fxSavePresetCancel" class="btn xs" type="button">✕</button>
+        </div>
+
+        <div id="fxPresetsStrip" class="preset-strip"></div>
+
+        <details class="fx-section" open>
+          <summary>🎭 Тир 1 — По маске (центр защищён)</summary>
+          <div class="fx-section-body">
+            <div class="inline-row">
+              <div class="style-pills">
+                <button type="button" class="st-btn" id="fxMaskRectBtn" data-fx-shape="rect">▭ Прямоуг.</button>
+                <button type="button" class="st-btn" id="fxMaskCircleBtn" data-fx-shape="circle">◯ Круг/Овал</button>
+              </div>
+              <button type="button" class="btn xs" id="fxMaskFitSquare" title="Подогнать маску точно под центральный квадрат">⬛ По квадрату</button>
+            </div>
+
+            <div class="fx-grid-2">
+              <label class="fx-ctrl"><span class="fx-ctrl-top">Ширина <strong id="val_fx_mask_w">56%</strong></span>
+                <input type="range" id="fx_mask_w" data-fx="fx_mask_w" min="20" max="100" step="1" value="56">
+              </label>
+              <label class="fx-ctrl"><span class="fx-ctrl-top">Высота <strong id="val_fx_mask_h">94%</strong></span>
+                <input type="range" id="fx_mask_h" data-fx="fx_mask_h" min="20" max="100" step="1" value="94">
+              </label>
+              <label class="fx-ctrl"><span class="fx-ctrl-top">Скругление <strong id="val_fx_mask_round">18%</strong></span>
+                <input type="range" id="fx_mask_round" data-fx="fx_mask_round" min="0" max="100" step="1" value="18">
+              </label>
+              <label class="fx-ctrl"><span class="fx-ctrl-top">Растушёвка <strong id="val_fx_mask_feather">18%</strong></span>
+                <input type="range" id="fx_mask_feather" data-fx="fx_mask_feather" min="2" max="50" step="1" value="18">
+              </label>
+              <label class="fx-ctrl"><span class="fx-ctrl-top">Сдвиг X <strong id="val_fx_mask_x">0%</strong></span>
+                <input type="range" id="fx_mask_x" data-fx="fx_mask_x" min="-30" max="30" step="1" value="0">
+              </label>
+              <label class="fx-ctrl"><span class="fx-ctrl-top">Сдвиг Y <strong id="val_fx_mask_y">0%</strong></span>
+                <input type="range" id="fx_mask_y" data-fx="fx_mask_y" min="-30" max="30" step="1" value="0">
+              </label>
+            </div>
+
+            <div class="fx-subhead">Эффекты по краям (вне маски)</div>
+
+            <div class="fx-ctrl">
+              <div class="fx-ctrl-top">
+                <span>Дисплейсмент Y (разбить полосы)</span>
+                <span style="display:inline-flex;align-items:center;gap:8px">
+                  <label class="switch-label" title="Анимировать шум дисплейсмента во времени">
+                    <input type="checkbox" switch id="fx_edge_vdisp_anim"> Живой
+                  </label>
+                  <strong id="val_fx_edge_vdisp">0px</strong>
+                </span>
+              </div>
+              <input type="range" id="fx_edge_vdisp" data-fx="fx_edge_vdisp" min="0" max="60" step="1" value="0">
+            </div>
+
+            <div class="fx-ctrl">
+              <span class="fx-ctrl-top">Блюр краёв <strong id="val_fx_edge_blur">0px</strong></span>
+              <input type="range" id="fx_edge_blur" data-fx="fx_edge_blur" min="0" max="40" step="1" value="0">
+            </div>
+
+            <div class="fx-ctrl">
+              <div class="fx-ctrl-top">
+                <span>Виньетка</span>
+                <span style="display:inline-flex;align-items:center;gap:5px">
+                  <input type="color" id="fx_edge_vignette_color" value="#000000" title="Цвет виньетки">
+                  <button type="button" class="btn xs" id="fxVigBlack" title="Чёрная виньетка">#000</button>
+                  <strong id="val_fx_edge_vignette">0%</strong>
+                </span>
+              </div>
+              <input type="range" id="fx_edge_vignette" data-fx="fx_edge_vignette" min="0" max="100" step="1" value="0">
+            </div>
+
+            <div class="fx-ctrl">
+              <span class="fx-ctrl-top">Зерно краёв <strong id="val_fx_edge_grain">0</strong></span>
+              <input type="range" id="fx_edge_grain" data-fx="fx_edge_grain" min="0" max="30" step="1" value="0">
+            </div>
+          </div>
+        </details>
+
+        <details class="fx-section" open>
+          <summary>✨ Тир 2 — Финал на всю картинку</summary>
+          <div class="fx-section-body">
+            <div class="fx-subhead" style="margin-block-start:0;padding-block-start:0;border-top:0">Блюм (Bloom)</div>
+            <div class="fx-grid-2">
+              <label class="fx-ctrl"><span class="fx-ctrl-top">Сила <strong id="val_fx_bloom">0%</strong></span>
+                <input type="range" id="fx_bloom" data-fx="fx_bloom" min="0" max="100" step="1" value="0">
+              </label>
+              <label class="fx-ctrl"><span class="fx-ctrl-top">Порог <strong id="val_fx_bloom_threshold">68%</strong></span>
+                <input type="range" id="fx_bloom_threshold" data-fx="fx_bloom_threshold" min="30" max="95" step="1" value="68">
+              </label>
+              <label class="fx-ctrl"><span class="fx-ctrl-top">Радиус <strong id="val_fx_bloom_radius">16px</strong></span>
+                <input type="range" id="fx_bloom_radius" data-fx="fx_bloom_radius" min="4" max="60" step="1" value="16">
+              </label>
+              <label class="fx-ctrl"><span class="fx-ctrl-top">Растяжка X <strong id="val_fx_bloom_stretch">1.0×</strong></span>
+                <input type="range" id="fx_bloom_stretch" data-fx="fx_bloom_stretch" min="1.0" max="8.0" step="0.2" value="1.0">
+              </label>
+            </div>
+
+            <div class="fx-subhead">LUT (105 пресетов)</div>
+            <div id="fxLutCats" class="fx-cat-pills">
+              <button type="button" class="fx-cat-btn active" data-lut-cat="All">Все</button>
+              <button type="button" class="fx-cat-btn" data-lut-cat="Cinema">Cinema</button>
+              <button type="button" class="fx-cat-btn" data-lut-cat="Games">Games</button>
+              <button type="button" class="fx-cat-btn" data-lut-cat="Retro">Retro</button>
+              <button type="button" class="fx-cat-btn" data-lut-cat="Colorblind">Colorblind</button>
+            </div>
+            <div class="lut-row">
+              <select id="fxLutSelect" aria-label="Выбор LUT"></select>
+              <button id="fxLutPrev" class="btn xs" type="button" title="Предыдущий LUT">◀</button>
+              <button id="fxLutNext" class="btn xs" type="button" title="Следующий LUT">▶</button>
+              <button id="fxLutClear" class="btn xs" type="button" title="Убрать LUT">✕</button>
+            </div>
+            <div class="fx-ctrl">
+              <span class="fx-ctrl-top">Интенсивность LUT <strong id="val_fx_lut_strength">100%</strong></span>
+              <input type="range" id="fx_lut_strength" data-fx="fx_lut_strength" min="0" max="100" step="1" value="100">
+            </div>
+
+            <div class="fx-subhead">Зерно на всю картинку</div>
+            <div class="fx-ctrl">
+              <span class="fx-ctrl-top">Общее зерно <strong id="val_fx_global_grain">0</strong></span>
+              <input type="range" id="fx_global_grain" data-fx="fx_global_grain" min="0" max="25" step="1" value="0">
+            </div>
+          </div>
+        </details>
+      </aside>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const COLOR_HEX = {
+    "Red": "#ef4444",
+    "Orange": "#f97316",
+    "Yellow": "#eab308",
+    "Green": "#22c55e",
+    "Cyan/Teal": "#06b6d4",
+    "Blue": "#3b82f6",
+    "Purple/Pink": "#a855f7",
+    "Neutral/B&W": "#94a3b8",
+  };
+  const EXTEND_LABELS = {
+    smear: "Растяжка",
+    solid: "Цвет края",
+    mirror: "Зеркало",
+    blur: "Блюр",
+  };
+  const MODE_LABELS = {
+    crop: "✂️ Кроп 16:9",
+    extend: "↔️ Нарастить фон",
+    manual: "🛠 Вручную",
+    native_16x9: "🎞 16:9 бэкап",
+  };
+
+  const FX_DEFAULTS = {
+    fx_mask_shape: "rect",
+    fx_mask_w: 56,
+    fx_mask_h: 94,
+    fx_mask_round: 18,
+    fx_mask_feather: 18,
+    fx_mask_x: 0,
+    fx_mask_y: 0,
+    fx_edge_vdisp: 0,
+    fx_edge_vdisp_anim: false,
+    fx_edge_blur: 0,
+    fx_edge_vignette: 0,
+    fx_edge_vignette_color: "#000000",
+    fx_edge_grain: 0,
+    fx_bloom: 0,
+    fx_bloom_threshold: 68,
+    fx_bloom_radius: 16,
+    fx_bloom_stretch: 1.0,
+    fx_lut: "",
+    fx_lut_strength: 100,
+    fx_global_grain: 0,
+  };
+  const FX_KEYS = Object.keys(FX_DEFAULTS);
+
+  let allItems = [];
+  let counts = {};
+  let outDirPath = "";
+  let sourceStats = {};
+  let availableLuts = [];
+  let fxPresets = [];
+  let fxClipboard = null;
+  let fxLutCategory = "All";
+  let fxBypass = false;
+  let fxSaveTimer = null;
+  let previewReqSeq = 0;
+
+  let activeFilter = "all";
+  let cardPreviewOn = new Set(); // day ids currently showing live 16:9 preview img in card
+  let cardAnimOn = new Set();    // day ids currently showing fast 1/4 animated 16:9 MP4 in card
+  let renderedListIds = [];
+  let currentDlgId = null;
+  let currentDlgView = "anim";
+  let batchPollTimer = null;
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  let toastTimer = null;
+  function showToast(msg, kind = "") {
+    const el = $("toast");
+    el.textContent = msg;
+    el.className = "toast" + (kind ? " " + kind : "");
+    el.style.display = "block";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.style.display = "none"; }, kind === "err" ? 5000 : 2800);
+  }
+
+  async function apiGet(url) {
+    const r = await fetch(url, { cache: "no-store" });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return r.json();
+  }
+  async function apiPost(url, body) {
+    const r = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body || {}),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok || data.ok === false) {
+      throw new Error(data.error || data.message || `HTTP ${r.status}`);
+    }
+    return data;
+  }
+
+  function hasAnyFx(p) {
+    return (
+      Number(p.fx_edge_vdisp || 0) > 0 ||
+      Number(p.fx_edge_blur || 0) > 0 ||
+      Number(p.fx_edge_vignette || 0) > 0 ||
+      Number(p.fx_edge_grain || 0) > 0 ||
+      Number(p.fx_bloom || 0) > 0 ||
+      (!!p.fx_lut && Number(p.fx_lut_strength ?? 100) > 0) ||
+      Number(p.fx_global_grain || 0) > 0
+    );
+  }
+
+  function summarizeFx(p) {
+    const tags = [];
+    if (Number(p.fx_edge_vdisp || 0) > 0) tags.push("VDisp");
+    if (Number(p.fx_edge_blur || 0) > 0) tags.push("Blur");
+    if (Number(p.fx_edge_vignette || 0) > 0) tags.push("Vig");
+    if (Number(p.fx_edge_grain || 0) > 0) tags.push("E-Gr");
+    if (Number(p.fx_bloom || 0) > 0) tags.push(Number(p.fx_bloom_stretch || 1) > 1.3 ? "AnamBloom" : "Bloom");
+    if (p.fx_lut && Number(p.fx_lut_strength ?? 100) > 0) tags.push("LUT");
+    if (Number(p.fx_global_grain || 0) > 0) tags.push("Grain");
+    return tags.join(" · ");
+  }
+
+  function effectiveParams(item) {
+    const e = item.entry || {};
+    const hint = (item.edge_hint && item.edge_hint.suggested_extend) || "smear";
+    const out = {
+      mode: e.mode || "",
+      crop_y: e.crop_y ?? 50,
+      extend_style: e.extend_style || hint,
+      edge_inset: e.edge_inset ?? 6,
+      feather_px: e.feather_px ?? 24,
+      grain: e.grain ?? 4,
+      solid_color: e.solid_color || "",
+      manual_path: e.manual_path || "",
+      approved: !!e.approved,
+      note: e.note || "",
+    };
+    for (const k of FX_KEYS) {
+      out[k] = e[k] !== undefined && e[k] !== null ? e[k] : FX_DEFAULTS[k];
+    }
+    return out;
+  }
+
+  function appendFxToParams(sp, p, bypass = false) {
+    if (bypass) {
+      sp.set("fx_bypass", "1");
+      return;
+    }
+    if (!hasAnyFx(p)) return;
+    for (const k of FX_KEYS) {
+      sp.set(k, typeof p[k] === "boolean" ? (p[k] ? "1" : "0") : String(p[k] ?? FX_DEFAULTS[k]));
+    }
+  }
+
+  function buildPreviewUrl(item, p, bypass = false) {
+    const params = new URLSearchParams({
+      id: item.id,
+      mode: p.mode || "extend",
+      crop_y: String(p.crop_y ?? 50),
+      extend_style: p.extend_style || "smear",
+      edge_inset: String(p.edge_inset ?? 6),
+      feather_px: String(p.feather_px ?? 24),
+      grain: String(p.grain ?? 4),
+      solid_color: p.solid_color || "",
+      manual_path: p.manual_path || "",
+    });
+    appendFxToParams(params, p, bypass);
+    return "/api/widescreen/preview-frame?" + params.toString();
+  }
+
+  function buildPreviewVideoUrl(item, p, bypass = false) {
+    const params = new URLSearchParams({
+      id: item.id,
+      mode: p.mode || "extend",
+      crop_y: String(p.crop_y ?? 50),
+      extend_style: p.extend_style || "smear",
+      edge_inset: String(p.edge_inset ?? 6),
+      feather_px: String(p.feather_px ?? 24),
+      solid_color: p.solid_color || "",
+      manual_path: p.manual_path || "",
+    });
+    appendFxToParams(params, p, bypass);
+    return "/api/widescreen/preview-video?" + params.toString();
+  }
+
+  function buildMediaUrl(relOrAbs) {
+    return "/api/media?path=" + encodeURIComponent(relOrAbs);
+  }
+
+  function getFilteredItems() {
+    const q = $("searchInput").value.trim().toLowerCase();
+    const mon = $("monthSelect").value;
+    const col = $("colorSelect").value;
+    const sort = $("sortSelect").value;
+    const hideRendered = $("hideRenderedToggle") ? $("hideRenderedToggle").checked : false;
+
+    let list = allItems.filter((it) => {
+      const m = (it.entry && it.entry.mode) || "";
+      if (hideRendered && it.rendered && !it.stale) return false;
+      if (activeFilter === "unset" && m) return false;
+      if (activeFilter === "crop" && m !== "crop") return false;
+      if (activeFilter === "extend" && m !== "extend") return false;
+      if (activeFilter === "manual" && m !== "manual") return false;
+      if (activeFilter === "has_native" && !it.native_16x9) return false;
+      if (activeFilter === "approved" && !(it.entry && it.entry.approved)) return false;
+      if (activeFilter === "rendered" && !it.rendered) return false;
+      if (activeFilter === "stale" && !it.stale) return false;
+      if (activeFilter === "has_projects" && !(it.projects && it.projects.length)) return false;
+      if (activeFilter === "has_fx" && !it.has_fx) return false;
+
+      if (mon && it.month !== mon) return false;
+      if (col && it.color_band !== col) return false;
+      if (q) {
+        const hay = [
+          it.id,
+          `day ${it.day_number}`,
+          it.date,
+          it.orig_date,
+          it.caption_en,
+          (it.hashtags || []).join(" "),
+          it.orig_source_path,
+          (it.entry && it.entry.note) || "",
+          (it.projects || []).map((p) => p.name).join(" "),
+          (it.native_16x9 && it.native_16x9.name) || "",
+        ].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (sort === "day_desc") list.sort((a, b) => b.day_number - a.day_number);
+    else if (sort === "projects_first") list.sort((a, b) => (b.projects.length - a.projects.length) || (a.day_number - b.day_number));
+    else if (sort === "native_first") list.sort((a, b) => ((b.native_16x9 ? 1 : 0) - (a.native_16x9 ? 1 : 0)) || (a.day_number - b.day_number));
+    else if (sort === "rendered_first") list.sort((a, b) => ((b.rendered ? 1 : 0) - (a.rendered ? 1 : 0)) || (a.day_number - b.day_number));
+    else list.sort((a, b) => a.day_number - b.day_number);
+
+    return list;
+  }
+
+  function renderSummaryBar() {
+    const c = counts;
+    const pills = [
+      ["all", "Все", c.total || 0, ""],
+      ["unset", "Не разобрано", c.unset || 0, ""],
+      ["crop", "✂️ Кроп 16:9", c.crop || 0, "p-crop"],
+      ["extend", "↔️ Нарастить фон", c.extend || 0, "p-extend"],
+      ["manual", "🛠 Вручную", c.manual || 0, "p-manual"],
+      ["has_native", "🎞 Есть 16:9 бэкап", c.has_native_16x9 || 0, "p-native"],
+      ["approved", "✅ Утверждено", c.approved || 0, "p-approved"],
+      ["rendered", "🎬 Готово 16:9", c.rendered || 0, "p-rendered"],
+      ["stale", "⚠️ Перерендер", c.stale || 0, "p-stale"],
+      ["has_fx", "✨ С FX", c.has_fx || 0, "p-fx"],
+      ["has_projects", "📁 Есть AE/PSD", c.has_projects || 0, ""],
+    ];
+    $("summaryBar").innerHTML = pills.map(([key, label, num, cls]) => `
+      <button type="button" class="sum-pill ${cls} ${activeFilter === key ? "active" : ""}" data-filter="${key}">
+        ${label} <strong>${num}</strong>
+      </button>
+    `).join("");
+
+    const pendingBatch = allItems.filter((it) => it.entry && it.entry.approved && it.entry.mode && (!it.rendered || it.stale)).length;
+    $("btnBatchRender").textContent = `🎬 Рендер утверждённых (${pendingBatch})`;
+    $("btnBatchRender").disabled = pendingBatch === 0;
+
+    if (sourceStats && sourceStats.total_days) {
+      $("sourceStatsMeta").textContent =
+        `AE: ${sourceStats.days_with_aep || 0} · PSD: ${sourceStats.days_with_psd || 0} · FLA: ${sourceStats.days_with_fla || 0} · C4D: ${sourceStats.days_with_c4d || 0} · 16:9 бэкап: ${sourceStats.days_with_native_16x9 || 0}`;
+    }
+  }
+
+  function populateMonths() {
+    const sel = $("monthSelect");
+    const cur = sel.value;
+    const months = [...new Set(allItems.map((x) => x.month).filter(Boolean))].sort();
+    sel.innerHTML = `<option value="">Все месяцы</option>` + months.map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+    sel.value = cur;
+  }
+
+  function extClass(ext) {
+    if (ext === ".aep") return "ext-aep";
+    if (ext === ".psd" || ext === ".psb") return "ext-psd";
+    if (ext === ".fla") return "ext-fla";
+    if (ext === ".c4d") return "ext-c4d";
+    return "";
+  }
+
+  function renderCardHtml(it) {
+    const p = effectiveParams(it);
+    const hasMode = !!p.mode;
+    const isAnim = cardAnimOn.has(it.id);
+    const show16x9 = !isAnim && (cardPreviewOn.has(it.id) || p.mode === "native_16x9" || (p.mode === "manual" && !!p.manual_path));
+    const thumbUrl = `/api/widescreen/thumb?id=${encodeURIComponent(it.id)}`;
+    const prevUrl = show16x9 ? buildPreviewUrl(it, p) : "";
+    const animUrl = isAnim ? buildPreviewVideoUrl(it, p) : "";
+    const topPx = (100 - 56.25) * (p.crop_y / 100);
+    const cHex = COLOR_HEX[it.color_band] || "";
+
+    const hasExplicitSolid = p.extend_style === "solid" && !!p.solid_color;
+    const edgeHex = (it.edge_hint && it.edge_hint.left_hex) || "#000000";
+    const solidVal = p.solid_color || edgeHex || "#000000";
+    const hasEyeDropper = typeof window.EyeDropper === "function";
+
+    const stageLabel = isAnim
+      ? `${MODE_LABELS[p.mode] || "16:9"}${hasExplicitSolid ? " · Солид " + p.solid_color : ""} · 1/4`
+      : `${MODE_LABELS[p.mode] || "16:9 превью"}${p.mode === "extend" ? " · " + (hasExplicitSolid ? "Солид " + p.solid_color : (EXTEND_LABELS[p.extend_style] || p.extend_style)) : ""}`;
+
+    const stageHtml = isAnim
+      ? `<div class="stage ratio-16x9" data-action="inspect" title="Открыть инспектор">
+           <video autoplay loop muted playsinline preload="auto" src="${esc(animUrl)}" onloadeddata="this.nextElementSibling && (this.nextElementSibling.textContent='${esc(stageLabel)}')"></video>
+           <span class="stage-badge">⏳ 1/4…</span>
+           <span class="stage-play">▶ Инспектор</span>
+         </div>`
+      : show16x9
+      ? `<div class="stage ratio-16x9" data-action="inspect" title="Открыть инспектор и видео">
+           <img class="${p.mode === 'manual' || p.mode === 'native_16x9' ? 'contain' : ''}" loading="lazy" src="${esc(prevUrl)}" alt="${esc(it.id)} 16:9">
+           <span class="stage-badge">${esc(stageLabel)}</span>
+           <span class="stage-play">▶ Инспектор</span>
+         </div>`
+      : `<div class="stage ratio-sq" data-action="inspect" title="Открыть инспектор и видео">
+           <div class="sq-frame">
+             <img loading="lazy" src="${esc(thumbUrl)}" alt="${esc(it.id)}">
+             ${p.mode === "crop" ? `<div class="crop-overlay" style="inset-block-start:${topPx.toFixed(2)}%"></div>` : ""}
+           </div>
+           ${hasMode ? `<span class="stage-badge">${esc(MODE_LABELS[p.mode])}</span>` : ""}
+           <span class="stage-play">▶ Открыть</span>
+         </div>`;
+
+    let modePanelHtml = "";
+    if (p.mode === "crop") {
+      modePanelHtml = `
+        <div class="mode-panel">
+          <div class="inline-row">
+            <span>Окно 16:9 Y: <strong>${p.crop_y}%</strong></span>
+            <div style="display:flex;gap:4px">
+              <button type="button" class="btn sm ${isAnim ? "accent" : ""}" data-action="toggle-anim" title="Быстрый анимированный предпросмотр 480×270">${isAnim ? "⏹ Стоп" : "▶ Анимация 1/4"}</button>
+              <button type="button" class="btn sm" data-action="toggle-preview">${cardPreviewOn.has(it.id) && !isAnim ? "Квадрат" : "Стоп-кадр"}</button>
+            </div>
+          </div>
+          <input type="range" min="0" max="100" step="1" value="${p.crop_y}" data-action="crop-y">
+        </div>`;
+    } else if (p.mode === "extend") {
+      const hint = (it.edge_hint && it.edge_hint.suggested_extend) || "";
+      const hintBtn = hint
+        ? `<button type="button" class="hint-chip" data-action="apply-hint" title="Автоподсказка по однородности краёв">совет: ${esc(EXTEND_LABELS[hint] || hint)}</button>`
+        : "";
+      modePanelHtml = `
+        <div class="mode-panel">
+          <div class="inline-row">
+            <div class="style-pills">
+              ${["smear", "solid", "mirror", "blur"].map((st) => `
+                <button type="button" class="st-btn ${p.extend_style === st ? "active" : ""}" data-action="set-style" data-style="${st}">${EXTEND_LABELS[st]}</button>
+              `).join("")}
+            </div>
+            <div style="display:flex;gap:4px">
+              <button type="button" class="btn sm ${isAnim ? "accent" : ""}" data-action="toggle-anim" title="Быстрый анимированный предпросмотр 480×270">${isAnim ? "⏹ Стоп" : "▶ 1/4"}</button>
+              <button type="button" class="btn sm" data-action="toggle-preview">${cardPreviewOn.has(it.id) && !isAnim ? "1:1" : "Кадр"}</button>
+            </div>
+          </div>
+          <div class="solid-row">
+            <label class="solid-check" title="Подложить сплошной цвет под квадрат (обнуляет зерно, отступ и растушёвку)">
+              <input type="checkbox" data-action="toggle-solid-box" ${hasExplicitSolid ? "checked" : ""}>
+              Подложить солид
+            </label>
+            <div class="solid-controls">
+              <input type="color" data-action="solid-color" value="${esc(solidVal)}" title="Выбрать цвет солида">
+              <button type="button" class="swatch-btn ${hasExplicitSolid && p.solid_color === "#000000" ? "active" : ""}" style="background:#000000" data-action="solid-preset" data-color="#000000" title="Чёрный (#000000)" aria-label="Чёрный солид"></button>
+              <button type="button" class="swatch-btn ${hasExplicitSolid && p.solid_color === "#FFFFFF" ? "active" : ""}" style="background:#FFFFFF" data-action="solid-preset" data-color="#FFFFFF" title="Белый (#FFFFFF)" aria-label="Белый солид"></button>
+              <button type="button" class="swatch-btn ${hasExplicitSolid && p.solid_color === edgeHex.toUpperCase() ? "active" : ""}" style="background:${esc(edgeHex)}" data-action="solid-preset" data-color="${esc(edgeHex)}" title="Цвет края (${esc(edgeHex)})" aria-label="Цвет края"></button>
+              ${hasEyeDropper ? `<button type="button" class="swatch-btn" data-action="eyedropper" title="Взять пипеткой цвет с экрана" aria-label="Пипетка">💧</button>` : ""}
+            </div>
+          </div>
+          <div class="inline-row">${hintBtn}
+            <details class="tune-details">
+              <summary>Тонкая настройка</summary>
+              <div class="tune-grid">
+                <label class="tune-field">Отступ края <strong>${p.edge_inset}px</strong>
+                  <input type="range" min="0" max="60" step="2" value="${p.edge_inset}" data-action="tune" data-key="edge_inset">
+                </label>
+                <label class="tune-field">Мягкий стык <strong>${p.feather_px}px</strong>
+                  <input type="range" min="0" max="120" step="4" value="${p.feather_px}" data-action="tune" data-key="feather_px">
+                </label>
+                <label class="tune-field">Зерно <strong>${p.grain}</strong>
+                  <input type="range" min="0" max="15" step="1" value="${p.grain}" data-action="tune" data-key="grain">
+                </label>
+              </div>
+            </details>
+          </div>
+        </div>`;
+    } else if (p.mode === "manual") {
+      const mName = p.manual_path ? p.manual_path.split("/").pop() : "";
+      modePanelHtml = `
+        <div class="mode-panel">
+          <div class="inline-row">
+            <span style="overflow:clip;text-overflow:ellipsis;white-space:nowrap;max-inline-size:185px" title="${esc(p.manual_path)}">
+              ${mName ? `📎 <strong>${esc(mName)}</strong>` : "Файл 16:9 не выбран"}
+            </span>
+            <div style="display:flex;gap:4px">
+              ${mName ? `<button type="button" class="btn sm ${isAnim ? "accent" : ""}" data-action="toggle-anim" title="Быстрый предпросмотр 480×270">${isAnim ? "⏹" : "▶ 1/4"}</button>` : ""}
+              <button type="button" class="btn sm accent" data-action="pick-manual">Выбрать…</button>
+              ${mName ? `<button type="button" class="btn sm" data-action="clear-manual" title="Сбросить файл">✕</button>` : ""}
+            </div>
+          </div>
+        </div>`;
+    } else if (p.mode === "native_16x9") {
+      modePanelHtml = `
+        <div class="mode-panel">
+          <div class="inline-row">
+            <span>Готовый бэкап 1920×1080</span>
+            <button type="button" class="btn sm ${isAnim ? "accent" : ""}" data-action="toggle-anim">${isAnim ? "⏹ Стоп" : "▶ Анимация 1/4"}</button>
+          </div>
+        </div>`;
+    }
+
+    const srcBadges = [];
+    if (it.short_rel) {
+      srcBadges.push(`
+        <span class="src-badge ext-short" title="Эталонный Shorts 9:16: ${esc(it.short_rel)} (${it.short_duration.toFixed(2)}s)">
+          <button type="button" data-action="reveal" data-path="${esc(it.short_rel)}">📱 Shorts (${it.short_duration.toFixed(1)}s)</button>
+          <button type="button" class="open-ico" data-action="open" data-path="${esc(it.short_rel)}" title="Открыть Shorts">↗</button>
+        </span>`);
+    }
+    if (it.native_16x9) {
+      srcBadges.push(`
+        <span class="src-badge ext-169" title="Нативный 1920×1080 бэкап: ${esc(it.native_16x9.rel_path)} (${esc(it.native_16x9.reason)})">
+          <button type="button" data-action="reveal" data-path="${esc(it.native_16x9.rel_path)}">🎞 ${esc(it.native_16x9.name)}</button>
+          <button type="button" class="open-ico" data-action="open" data-path="${esc(it.native_16x9.rel_path)}" title="Открыть">↗</button>
+        </span>`);
+    }
+    for (const pr of (it.projects || []).slice(0, 4)) {
+      srcBadges.push(`
+        <span class="src-badge ${extClass(pr.ext)}" title="${esc(pr.rel_path)} — ${esc(pr.reason)} (${pr.size_mb} МБ)">
+          <button type="button" data-action="reveal" data-path="${esc(pr.rel_path)}">${esc(pr.name)}</button>
+          <button type="button" class="open-ico" data-action="open" data-path="${esc(pr.rel_path)}" title="Открыть в программе">↗</button>
+        </span>`);
+    }
+    const srcStripHtml = srcBadges.length
+      ? srcBadges.join("")
+      : `<button type="button" class="btn xs" data-action="reveal" data-path="HQ_SOURCES">📂 Открыть HQ_SOURCES</button>`;
+
+    const statusBadge = it.stale
+      ? `<span class="status-badge stale">⚠️ Перерендер</span>`
+      : (it.rendered ? `<span class="status-badge ok">✅ 16:9 готов</span>` : "");
+    const fxActive = hasAnyFx(p);
+    const fxChipHtml = fxActive
+      ? `<span class="fx-chip" title="Активные Post-FX: ${esc(summarizeFx(p))}">✨ ${esc(summarizeFx(p))}</span>`
+      : "";
+
+    const cls = ["card"];
+    if (p.approved) cls.push("is-approved");
+    if (it.stale) cls.push("is-stale");
+    if (p.mode === "manual") cls.push("is-manual");
+
+    return `
+      <article class="${cls.join(" ")}" data-id="${esc(it.id)}">
+        <div class="card-head">
+          <div class="card-title">
+            <span>Day ${String(it.day_number).padStart(3, "0")}</span>
+            <span class="meta-chip">${esc(it.date)}</span>
+            <span class="meta-chip">${it.short_duration.toFixed(1)}s</span>
+            ${cHex ? `<span class="color-dot" style="background:${cHex}" title="Цвет: ${esc(it.color_band)}"></span>` : ""}
+            ${fxChipHtml}
+          </div>
+          ${statusBadge}
+        </div>
+        ${stageHtml}
+        <div class="caption-line" title="${esc(it.caption_en)}">${esc(it.caption_en || "—")}</div>
+        <div class="flag-row">
+          <button type="button" class="flag-btn f-crop ${p.mode === "crop" ? "active" : ""}" data-action="set-mode" data-mode="crop">✂️ Кроп 16:9</button>
+          <button type="button" class="flag-btn f-extend ${p.mode === "extend" ? "active" : ""}" data-action="set-mode" data-mode="extend">↔️ Нарастить</button>
+          <button type="button" class="flag-btn f-manual ${p.mode === "manual" ? "active" : ""}" data-action="set-mode" data-mode="manual">🛠 Вручную</button>
+          ${it.native_16x9 ? `<button type="button" class="flag-btn f-native ${p.mode === "native_16x9" ? "active" : ""}" data-action="set-mode" data-mode="native_16x9" title="Взять готовый 1920×1080 бэкап">🎞 16:9</button>` : ""}
+        </div>
+        ${modePanelHtml}
+        <div class="src-strip">${srcStripHtml}</div>
+        <div class="card-foot">
+          <button type="button" class="btn sm approve-btn ${p.approved ? "active" : ""}" data-action="toggle-approve" ${!hasMode ? "disabled" : ""}>${p.approved ? "✓ Утверждено" : "✓ Утвердить"}</button>
+          <button type="button" class="btn sm primary" data-action="render-one" ${!hasMode ? "disabled" : ""}>${it.stale ? "↻ Перерендер" : "🎬 Рендер 16:9"}</button>
+          <button type="button" class="btn sm ${fxActive ? "accent" : ""}" data-action="open-fx" title="Открыть Фотостудию (маска, блюр, виньетка, V-Disp, блюм, LUT)">🎨 FX</button>
+          <div class="grow">
+            ${it.rendered ? `<button type="button" class="btn sm" data-action="play-rendered" title="Смотреть готовый 16:9 со звуком">▶ 16:9</button>` : ""}
+            ${it.rendered ? `<button type="button" class="btn sm" data-action="reveal" data-path="${esc(it.rendered_rel)}" title="Показать готовый MP4 в Finder">📂</button>` : ""}
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderGrid() {
+    const list = getFilteredItems();
+    renderedListIds = list.map((x) => x.id);
+    $("resultCount").textContent = `Показано: ${list.length} из ${allItems.length}`;
+    if (!list.length) {
+      $("cardGrid").innerHTML = `<div class="empty-state">По текущему фильтру ничего не нашлось. Попробуй сбросить фильтры.</div>`;
+      return;
+    }
+    $("cardGrid").innerHTML = list.map(renderCardHtml).join("");
+  }
+
+  function replaceItemInState(updated) {
+    if (!updated) return;
+    const idx = allItems.findIndex((x) => x.id === updated.id);
+    if (idx >= 0) allItems[idx] = updated;
+    const card = document.querySelector(`.card[data-id="${CSS.escape(updated.id)}"]`);
+    if (card) {
+      const tmp = document.createElement("div");
+      tmp.innerHTML = renderCardHtml(updated).trim();
+      card.replaceWith(tmp.firstElementChild);
+    }
+  }
+
+  async function saveDecision(id, patch, autoShowPreview = false) {
+    const res = await apiPost("/api/widescreen/decision", { id, ...patch });
+    counts = res.counts || counts;
+    if (autoShowPreview) cardPreviewOn.add(id);
+    if (res.updated && res.updated[0]) replaceItemInState(res.updated[0]);
+    renderSummaryBar();
+    if (currentDlgId === id) renderInspector();
+    return res.updated && res.updated[0];
+  }
+
+  async function renderOne(id, btnEl = null) {
+    const origTxt = btnEl ? btnEl.textContent : "";
+    if (btnEl) { btnEl.disabled = true; btnEl.textContent = "⏳…"; }
+    try {
+      const res = await apiPost("/api/widescreen/render", { id });
+      counts = res.counts || counts;
+      replaceItemInState(res.item);
+      renderSummaryBar();
+      const kb = res.render ? (res.render.size_bytes / (1024 * 1024)).toFixed(1) : "?";
+      const au = res.render && res.render.has_audio ? "со звуком Shorts" : "без звука";
+      showToast(`Готово ${id}: 1920×1080, ${kb} МБ (${au})`, "ok");
+      if (currentDlgId === id) {
+        currentDlgView = "rendered";
+        renderInspector();
+      }
+    } catch (err) {
+      showToast(`Ошибка рендера ${id}: ${err.message}`, "err");
+    } finally {
+      if (btnEl) { btnEl.disabled = false; btnEl.textContent = origTxt; }
+    }
+  }
+
+  function updateBatchUi(bs) {
+    const bar = $("batchBar");
+    if (!bs || (!bs.running && !(bs.total > 0 && bs.finished_at))) {
+      bar.style.display = "none";
+      return;
+    }
+    bar.style.display = "flex";
+    const total = bs.total || 0;
+    const finished = (bs.done || 0) + (bs.failed || 0);
+    const pct = total ? Math.round((finished / total) * 100) : 0;
+    $("batchFill").style.width = `${pct}%`;
+    $("batchCounts").textContent = `${finished} / ${total}${bs.failed ? ` (ошибок: ${bs.failed})` : ""}`;
+    if (bs.running) {
+      $("batchLabel").textContent = `Рендер: ${bs.current_id || "…"}`;
+    } else {
+      $("batchLabel").textContent = bs.failed
+        ? `Завершено с ошибками (${bs.failed})`
+        : `✅ Пакетный рендер завершён`;
+      if (bs.errors && bs.errors.length) {
+        showToast(bs.errors[0], "err");
+      }
+    }
+  }
+
+  function ensureBatchPolling() {
+    if (batchPollTimer) return;
+    batchPollTimer = setInterval(async () => {
+      try {
+        const res = await apiGet("/api/widescreen/batch-status");
+        updateBatchUi(res.batch_status);
+        if (!res.batch_status.running) {
+          clearInterval(batchPollTimer);
+          batchPollTimer = null;
+          await loadState();
+        }
+      } catch {
+        clearInterval(batchPollTimer);
+        batchPollTimer = null;
+      }
+    }, 1500);
+  }
+
+  async function loadState() {
+    try {
+      const data = await apiGet("/api/widescreen/state");
+      allItems = data.items || [];
+      counts = data.counts || {};
+      outDirPath = data.out_dir || "output/widescreen_16x9";
+      sourceStats = data.source_index_stats || {};
+      $("modePill").textContent = "🟢 Сервер подключён";
+      $("modePill").className = "mode-pill live";
+      $("offlineBanner").style.display = "none";
+      populateMonths();
+      renderSummaryBar();
+      renderGrid();
+      updateBatchUi(data.batch_status);
+      if (data.batch_status && data.batch_status.running) ensureBatchPolling();
+      loadStudioAssets();
+    } catch (err) {
+      $("modePill").textContent = "🟠 Оффлайн";
+      $("modePill").className = "mode-pill offline";
+      $("offlineBanner").style.display = "flex";
+      $("resultCount").textContent = "Нет связи с сервером.";
+    }
+  }
+
+  async function loadStudioAssets() {
+    try {
+      const [lutRes, preRes] = await Promise.all([
+        apiGet("/api/widescreen/luts").catch(() => ({ luts: [] })),
+        apiGet("/api/widescreen/fx-presets").catch(() => ({ presets: [] })),
+      ]);
+      availableLuts = lutRes.luts || [];
+      fxPresets = preRes.presets || [];
+      renderPresetsStrip();
+      const it = currentDlgId ? allItems.find((x) => x.id === currentDlgId) : null;
+      populateLutSelect(it ? effectiveParams(it).fx_lut : "");
+    } catch {
+      // Non-fatal
+    }
+  }
+
+  // Event delegation for grid cards
+  let rangeSaveTimers = {};
+  $("cardGrid").addEventListener("input", (ev) => {
+    const t = ev.target;
+    const card = t.closest(".card");
+    if (!card) return;
+    const id = card.dataset.id;
+    const action = t.dataset.action;
+
+    if (action === "crop-y") {
+      const val = Number(t.value);
+      const ov = card.querySelector(".crop-overlay");
+      if (ov) ov.style.insetBlockStart = `${((100 - 56.25) * (val / 100)).toFixed(2)}%`;
+      const strong = card.querySelector(".mode-panel strong");
+      if (strong) strong.textContent = `${val}%`;
+      clearTimeout(rangeSaveTimers[id + "_crop"]);
+      rangeSaveTimers[id + "_crop"] = setTimeout(() => {
+        saveDecision(id, { mode: "crop", crop_y: val }).catch((e) => showToast(e.message, "err"));
+      }, 220);
+    } else if (action === "tune") {
+      const key = t.dataset.key;
+      const val = Number(t.value);
+      const lblStrong = t.closest(".tune-field")?.querySelector("strong");
+      if (lblStrong) lblStrong.textContent = key === "grain" ? `${val}` : `${val}px`;
+      clearTimeout(rangeSaveTimers[id + "_" + key]);
+      rangeSaveTimers[id + "_" + key] = setTimeout(() => {
+        saveDecision(id, { [key]: val }).catch((e) => showToast(e.message, "err"));
+      }, 250);
+    }
+  });
+
+  $("cardGrid").addEventListener("change", (ev) => {
+    const t = ev.target;
+    const card = t.closest(".card");
+    if (!card) return;
+    const id = card.dataset.id;
+    const it = allItems.find((x) => x.id === id);
+    if (!it) return;
+    const p = effectiveParams(it);
+    const edgeHex = ((it.edge_hint && it.edge_hint.left_hex) || "#000000").toUpperCase();
+    const action = t.dataset.action;
+
+    if (action === "toggle-solid-box") {
+      const patch = t.checked
+        ? {
+            mode: "extend",
+            extend_style: "solid",
+            solid_color: (p.solid_color || edgeHex || "#000000").toUpperCase(),
+            grain: 0,
+            edge_inset: 0,
+            feather_px: 0,
+          }
+        : {
+            solid_color: "",
+            grain: 4,
+            edge_inset: 6,
+            feather_px: 24,
+          };
+      saveDecision(id, patch, true).catch((e) => showToast(e.message, "err"));
+    } else if (action === "solid-color") {
+      const hex = String(t.value || "#000000").toUpperCase();
+      saveDecision(id, {
+        mode: "extend",
+        extend_style: "solid",
+        solid_color: hex,
+        grain: 0,
+        edge_inset: 0,
+        feather_px: 0,
+      }, true).catch((e) => showToast(e.message, "err"));
+    }
+  });
+
+  $("cardGrid").addEventListener("click", async (ev) => {
+    const btn = ev.target.closest("[data-action]");
+    if (!btn) return;
+    const action = btn.dataset.action;
+    if (action === "toggle-solid-box" || action === "solid-color" || action === "crop-y" || action === "tune") {
+      return;
+    }
+    const card = btn.closest(".card");
+    if (!card) return;
+    const id = card.dataset.id;
+    const it = allItems.find((x) => x.id === id);
+    if (!it) return;
+
+    try {
+      if (action === "inspect") {
+        openInspector(id, "anim");
+      } else if (action === "open-fx") {
+        openInspector(id, "preview");
+      } else if (action === "play-rendered") {
+        openInspector(id, "rendered");
+      } else if (action === "set-mode") {
+        const mode = btn.dataset.mode;
+        const patch = { mode };
+        if (mode === "extend" && !(it.entry && it.entry.extend_style)) {
+          patch.extend_style = (it.edge_hint && it.edge_hint.suggested_extend) || "smear";
+        }
+        await saveDecision(id, patch, mode === "extend" || mode === "native_16x9");
+      } else if (action === "set-style") {
+        await saveDecision(id, { mode: "extend", extend_style: btn.dataset.style }, true);
+      } else if (action === "solid-preset") {
+        const hex = String(btn.dataset.color || "#000000").toUpperCase();
+        await saveDecision(id, {
+          mode: "extend",
+          extend_style: "solid",
+          solid_color: hex,
+          grain: 0,
+          edge_inset: 0,
+          feather_px: 0,
+        }, true);
+      } else if (action === "eyedropper") {
+        try {
+          const res = await new window.EyeDropper().open();
+          if (res && res.sRGBHex) {
+            await saveDecision(id, {
+              mode: "extend",
+              extend_style: "solid",
+              solid_color: res.sRGBHex.toUpperCase(),
+              grain: 0,
+              edge_inset: 0,
+              feather_px: 0,
+            }, true);
+          }
+        } catch {
+          // User cancelled eyedropper (Esc)
+        }
+      } else if (action === "apply-hint") {
+        const hint = (it.edge_hint && it.edge_hint.suggested_extend) || "smear";
+        await saveDecision(id, { mode: "extend", extend_style: hint }, true);
+      } else if (action === "toggle-anim") {
+        if (cardAnimOn.has(id)) cardAnimOn.delete(id);
+        else { cardAnimOn.add(id); cardPreviewOn.delete(id); }
+        replaceItemInState(it);
+      } else if (action === "toggle-preview") {
+        cardAnimOn.delete(id);
+        if (cardPreviewOn.has(id)) cardPreviewOn.delete(id);
+        else cardPreviewOn.add(id);
+        replaceItemInState(it);
+      } else if (action === "toggle-approve") {
+        await saveDecision(id, { approved: !(it.entry && it.entry.approved) });
+      } else if (action === "render-one") {
+        await renderOne(id, btn);
+      } else if (action === "pick-manual") {
+        const res = await apiPost("/api/widescreen/pick-manual", { id, label: `Day ${it.day_number}` });
+        if (!res.cancelled && res.item) {
+          counts = res.counts || counts;
+          cardPreviewOn.add(id);
+          replaceItemInState(res.item);
+          renderSummaryBar();
+          showToast(`Привязан 16:9 файл для ${id}`, "ok");
+        }
+      } else if (action === "clear-manual") {
+        await saveDecision(id, { manual_path: "" });
+      } else if (action === "reveal") {
+        await apiPost("/api/reveal", { path: btn.dataset.path });
+      } else if (action === "open") {
+        await apiPost("/api/open-file", { path: btn.dataset.path });
+      }
+    } catch (err) {
+      showToast(err.message, "err");
+    }
+  });
+
+  // Summary pills
+  $("summaryBar").addEventListener("click", (ev) => {
+    const pill = ev.target.closest("[data-filter]");
+    if (!pill) return;
+    activeFilter = pill.dataset.filter;
+    renderSummaryBar();
+    renderGrid();
+  });
+
+  // Filters
+  let searchTimer = null;
+  $("searchInput").addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(renderGrid, 120);
+  });
+  $("monthSelect").addEventListener("change", renderGrid);
+  $("colorSelect").addEventListener("change", renderGrid);
+  $("sortSelect").addEventListener("change", renderGrid);
+  $("hideRenderedToggle").addEventListener("change", renderGrid);
+  $("btnResetFilters").addEventListener("click", () => {
+    activeFilter = "all";
+    $("searchInput").value = "";
+    $("monthSelect").value = "";
+    $("colorSelect").value = "";
+    $("sortSelect").value = "day_asc";
+    $("hideRenderedToggle").checked = false;
+    renderSummaryBar();
+    renderGrid();
+  });
+
+  // Top actions
+  $("btnOpenOutDir").addEventListener("click", async () => {
+    try {
+      await apiPost("/api/reveal", { path: outDirPath || "output/widescreen_16x9" });
+    } catch (err) {
+      showToast("Папка появится после первого рендера (output/widescreen_16x9)", "err");
+    }
+  });
+
+  $("btnRescanSources").addEventListener("click", async () => {
+    const btn = $("btnRescanSources");
+    btn.disabled = true;
+    btn.textContent = "⏳ Сканирую…";
+    try {
+      const res = await apiPost("/api/widescreen/rescan-sources", {});
+      allItems = res.items || allItems;
+      counts = res.counts || counts;
+      sourceStats = res.source_index_stats || sourceStats;
+      renderSummaryBar();
+      renderGrid();
+      showToast(`Обновлено: ${sourceStats.days_with_any_project || 0} дней с AE/PSD/FLA`, "ok");
+    } catch (err) {
+      showToast(err.message, "err");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "🔄 Обновить AE/PSD";
+    }
+  });
+
+  $("btnBatchRender").addEventListener("click", async () => {
+    try {
+      const res = await apiPost("/api/widescreen/render-batch", {});
+      updateBatchUi(res.batch_status);
+      ensureBatchPolling();
+      showToast(res.message || "Рендер запущен", "ok");
+    } catch (err) {
+      showToast(err.message, "err");
+    }
+  });
+
+  // Native Modal Inspector Dialog
+  const dlg = $("inspector");
+  if (!("closedBy" in HTMLDialogElement.prototype)) {
+    dlg.addEventListener("click", (event) => {
+      if (event.target !== dlg) return;
+      const rect = dlg.getBoundingClientRect();
+      const inside = rect.top <= event.clientY && event.clientY <= rect.top + rect.height &&
+                     rect.left <= event.clientX && event.clientX <= rect.left + rect.width;
+      if (!inside) dlg.close();
+    });
+  }
+  dlg.addEventListener("close", () => {
+    dlg.returnValue = "";
+    const vid = dlg.querySelector("video");
+    if (vid) vid.pause();
+    currentDlgId = null;
+  });
+
+  function syncSliderFill(el) {
+    if (!el) return;
+    el.style.setProperty("--attr-min", el.min || 0);
+    el.style.setProperty("--attr-max", el.max || 100);
+    el.style.setProperty("--control-value", el.value);
+  }
+
+  function formatFxReadout(key, val) {
+    if (key === "fx_bloom_stretch") return `${Number(val).toFixed(1)}×`;
+    if (key === "fx_edge_vdisp" || key === "fx_edge_blur" || key === "fx_bloom_radius") return `${Math.round(Number(val))}px`;
+    if (key === "fx_edge_grain" || key === "fx_global_grain") return `${Math.round(Number(val))}`;
+    return `${Math.round(Number(val))}%`;
+  }
+
+  function renderMaskOverlay(p) {
+    const svg = $("dlgMaskOverlay");
+    if (!svg) return;
+    if (!$("dlgShowMask").checked || currentDlgView === "source" || currentDlgView === "short") {
+      svg.style.display = "none";
+      return;
+    }
+    svg.style.display = "block";
+    const W = 1920, H = 1080;
+    const cx = W * (0.5 + Number(p.fx_mask_x || 0) / 100);
+    const cy = H * (0.5 + Number(p.fx_mask_y || 0) / 100);
+    const rx = Math.max(16, W * (Number(p.fx_mask_w ?? 56) / 100) * 0.5);
+    const ry = Math.max(16, H * (Number(p.fx_mask_h ?? 94) / 100) * 0.5);
+    const featherPx = Math.max(8, H * (Number(p.fx_mask_feather ?? 18) / 100));
+    const halfF = featherPx * 0.5;
+    const isCircle = p.fx_mask_shape === "circle";
+
+    let innerSvg = "";
+    let outerSvg = "";
+    if (isCircle) {
+      const irx = Math.max(6, rx - halfF), iry = Math.max(6, ry - halfF);
+      const orx = rx + halfF, ory = ry + halfF;
+      innerSvg = `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${irx.toFixed(1)}" ry="${iry.toFixed(1)}" fill="none" stroke="#06b6d4" stroke-width="3" opacity="0.92"/>`;
+      outerSvg = `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${orx.toFixed(1)}" ry="${ory.toFixed(1)}" fill="none" stroke="#a855f7" stroke-width="2.5" stroke-dasharray="14 10" opacity="0.88"/>`;
+    } else {
+      const cr = Math.min(rx, ry) * (Number(p.fx_mask_round ?? 18) / 100);
+      const ix = cx - (rx - halfF), iy = cy - (ry - halfF);
+      const iw = Math.max(12, (rx - halfF) * 2), ih = Math.max(12, (ry - halfF) * 2);
+      const icr = Math.max(0, cr - halfF);
+      const ox = cx - (rx + halfF), oy = cy - (ry + halfF);
+      const ow = (rx + halfF) * 2, oh = (ry + halfF) * 2;
+      const ocr = cr + halfF;
+      innerSvg = `<rect x="${ix.toFixed(1)}" y="${iy.toFixed(1)}" width="${iw.toFixed(1)}" height="${ih.toFixed(1)}" rx="${icr.toFixed(1)}" fill="none" stroke="#06b6d4" stroke-width="3" opacity="0.92"/>`;
+      outerSvg = `<rect x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" width="${ow.toFixed(1)}" height="${oh.toFixed(1)}" rx="${ocr.toFixed(1)}" fill="none" stroke="#a855f7" stroke-width="2.5" stroke-dasharray="14 10" opacity="0.88"/>`;
+    }
+    svg.innerHTML = `${outerSvg}${innerSvg}`;
+  }
+
+  function renderPresetsStrip() {
+    const strip = $("fxPresetsStrip");
+    if (!strip) return;
+    if (!fxPresets.length) {
+      strip.innerHTML = `<span style="font-size:11px;color:var(--muted)">Загрузка пресетов…</span>`;
+      return;
+    }
+    strip.innerHTML = fxPresets.map((pr) => `
+      <span class="preset-pill">
+        <button type="button" data-apply-preset="${esc(pr.id)}">${esc(pr.name)}</button>
+        ${pr.builtin ? "" : `<button type="button" class="del-preset" data-del-preset="${esc(pr.id)}" title="Удалить пресет">×</button>`}
+      </span>
+    `).join("");
+  }
+
+  function getFilteredLuts() {
+    return availableLuts.filter((l) => {
+      if (fxLutCategory !== "All" && l.category !== fxLutCategory) return false;
+      return true;
+    });
+  }
+
+  function populateLutSelect(selectedId = "") {
+    const sel = $("fxLutSelect");
+    if (!sel) return;
+    const list = getFilteredLuts();
+    const opts = [`<option value="">— Без LUT —</option>`];
+    const hasSelectedInList = list.some((l) => l.id === selectedId);
+    if (selectedId && !hasSelectedInList) {
+      const found = availableLuts.find((l) => l.id === selectedId);
+      if (found) {
+        opts.push(`<option value="${esc(found.id)}">[${esc(found.category)}] ${esc(found.title)}</option>`);
+      }
+    }
+    for (const l of list) {
+      opts.push(`<option value="${esc(l.id)}">[${esc(l.category)}] ${esc(l.title)}</option>`);
+    }
+    sel.innerHTML = opts.join("");
+    sel.value = selectedId || "";
+  }
+
+  function syncFxSidebar(p) {
+    $("fxMaskRectBtn").classList.toggle("active", p.fx_mask_shape !== "circle");
+    $("fxMaskCircleBtn").classList.toggle("active", p.fx_mask_shape === "circle");
+    $("fx_mask_round").disabled = p.fx_mask_shape === "circle";
+
+    for (const k of FX_KEYS) {
+      const el = $(k);
+      if (!el) continue;
+      if (el.type === "checkbox") {
+        el.checked = !!p[k];
+      } else if (el.type === "range") {
+        el.value = String(p[k]);
+        syncSliderFill(el);
+        const valEl = $("val_" + k);
+        if (valEl) valEl.textContent = formatFxReadout(k, p[k]);
+      } else if (el.type === "color") {
+        el.value = String(p[k] || "#000000").toUpperCase();
+      }
+    }
+
+    $("dlgBypassBtn").classList.toggle("fx-btn-active", fxBypass);
+    $("dlgBypassBtn").textContent = fxBypass ? "👁 Показать с FX" : "👁 Оригинал (A/B)";
+    $("dlgPasteFx").disabled = !fxClipboard;
+
+    populateLutSelect(p.fx_lut || "");
+    renderMaskOverlay(p);
+  }
+
+  function refreshInspectorStageOnly(it) {
+    if (!it) return;
+    const p = effectiveParams(it);
+    const stage = $("dlgStage");
+    const spinner = $("dlgStageSpinner");
+    renderMaskOverlay(p);
+
+    if (currentDlgView === "rendered" && it.rendered) {
+      spinner.style.display = "none";
+      stage.innerHTML = `<video controls autoplay loop playsinline src="${esc(buildMediaUrl(it.rendered_rel))}"></video>`;
+      $("dlgPreviewStatus").textContent = "Готовый 1920×1080 со звуком Shorts";
+      return;
+    }
+    if (currentDlgView === "short" && it.short_rel) {
+      spinner.style.display = "none";
+      stage.innerHTML = `<video controls autoplay loop playsinline src="${esc(buildMediaUrl(it.short_rel))}"></video>`;
+      $("dlgPreviewStatus").textContent = `Эталон Shorts 9:16 (${it.short_duration.toFixed(2)}s со звуком)`;
+      return;
+    }
+    if (currentDlgView === "source") {
+      spinner.style.display = "none";
+      stage.innerHTML = `<video controls autoplay loop playsinline src="${esc(buildMediaUrl(it.raw_rel))}"></video>`;
+      $("dlgPreviewStatus").textContent = "Исходник 1:1 (media_1080)";
+      return;
+    }
+    if (currentDlgView === "anim") {
+      const url = buildPreviewVideoUrl(it, p, fxBypass);
+      spinner.style.display = "inline-flex";
+      $("dlgPreviewStatus").textContent = fxBypass ? "⏳ Оригинал 1/4…" : "⏳ Быстрый рендер 480×270 (1/4)…";
+      const mySeq = ++previewReqSeq;
+      stage.innerHTML = `<video controls autoplay loop muted playsinline preload="auto" src="${esc(url)}"></video>`;
+      const vEl = stage.querySelector("video");
+      if (vEl) {
+        vEl.addEventListener("loadeddata", () => {
+          if (mySeq !== previewReqSeq) return;
+          spinner.style.display = "none";
+          $("dlgPreviewStatus").textContent = `Анимация 1/4 (480×270): ${fxBypass ? "Оригинал (без FX)" : (hasAnyFx(p) ? summarizeFx(p) : (MODE_LABELS[p.mode] || "16:9"))}`;
+        }, { once: true });
+        vEl.addEventListener("error", () => {
+          if (mySeq !== previewReqSeq) return;
+          spinner.style.display = "none";
+          $("dlgPreviewStatus").textContent = "⚠️ Не удалось собрать 1/4 превью";
+        }, { once: true });
+      }
+      return;
+    }
+
+    // view === "preview" (flicker-free 960x540 JPEG preload)
+    const url = buildPreviewUrl(it, p, fxBypass);
+    const mySeq = ++previewReqSeq;
+    spinner.style.display = "inline-flex";
+    $("dlgPreviewStatus").textContent = fxBypass ? "⏳ Стоп-кадр (оригинал)…" : "⏳ Рендер 960×540…";
+    const img = new Image();
+    img.alt = "16:9 preview";
+    img.onload = () => {
+      if (mySeq !== previewReqSeq) return;
+      spinner.style.display = "none";
+      const existingImg = stage.querySelector("img");
+      if (existingImg) {
+        existingImg.src = url;
+      } else {
+        stage.innerHTML = "";
+        stage.appendChild(img);
+      }
+      $("dlgPreviewStatus").textContent = fxBypass
+        ? "Стоп-кадр: Оригинал (A/B)"
+        : `Стоп-кадр 960×540: ${hasAnyFx(p) ? summarizeFx(p) : (MODE_LABELS[p.mode] || "16:9")}`;
+    };
+    img.onerror = () => {
+      if (mySeq !== previewReqSeq) return;
+      spinner.style.display = "none";
+      $("dlgPreviewStatus").textContent = "⚠️ Ошибка рендера превью";
+    };
+    img.src = url;
+  }
+
+  function applyFxPatchLive(patch, immediate = false) {
+    const it = allItems.find((x) => x.id === currentDlgId);
+    if (!it) return;
+    if (!it.entry) it.entry = {};
+    Object.assign(it.entry, patch);
+    it.has_fx = hasAnyFx(effectiveParams(it));
+    const p = effectiveParams(it);
+    renderMaskOverlay(p);
+
+    const run = async () => {
+      if (currentDlgView === "rendered" || currentDlgView === "source" || currentDlgView === "short") {
+        currentDlgView = "preview";
+        dlg.querySelectorAll("[data-view]").forEach((b) => b.classList.toggle("accent", b.dataset.view === currentDlgView));
+      }
+      refreshInspectorStageOnly(it);
+      try {
+        const res = await apiPost("/api/widescreen/decision", { id: it.id, ...patch });
+        counts = res.counts || counts;
+        if (res.updated && res.updated[0]) {
+          replaceItemInState(res.updated[0]);
+          if (currentDlgId === it.id) {
+            const upd = res.updated[0];
+            $("dlgRenderBtn").textContent = upd.stale ? "↻ Перерендер 16:9" : "🎬 Рендер 16:9";
+            $("dlgRenderMeta").innerHTML = upd.rendered
+              ? `✅ Готово: <strong>${esc(upd.rendered_rel)}</strong>${upd.stale ? " <span style='color:#fde68a'>(настройки изменились — нужен перерендер)</span>" : ""}`
+              : `Ещё не отрендерено. Звук возьмётся автоматически из <code>${esc(upd.short_rel || "projects/<slug>/output/shorts/videos/")}</code>.`;
+          }
+        }
+        renderSummaryBar();
+      } catch (e) {
+        showToast(e.message, "err");
+      }
+    };
+
+    clearTimeout(fxSaveTimer);
+    if (immediate) run();
+    else fxSaveTimer = setTimeout(run, 220);
+  }
+
+  function openInspector(id, view = "anim") {
+    currentDlgId = id;
+    currentDlgView = view;
+    fxBypass = false;
+    renderInspector();
+    if (!dlg.open) dlg.showModal();
+  }
+
+  function renderInspector() {
+    const it = allItems.find((x) => x.id === currentDlgId);
+    if (!it) return;
+    const p = effectiveParams(it);
+    $("inspector-title").innerHTML = `Day ${String(it.day_number).padStart(3, "0")} <span class="meta-chip">${esc(it.date)}</span> <span class="meta-chip">${it.short_duration.toFixed(1)}s</span>${hasAnyFx(p) ? ` <span class="fx-chip">✨ ${esc(summarizeFx(p))}</span>` : ""}`;
+
+    // Tabs state
+    $("dlgViewRendered").disabled = !it.rendered;
+    $("dlgViewShort").disabled = !it.short_rel;
+    if (currentDlgView === "rendered" && !it.rendered) currentDlgView = "anim";
+    if (currentDlgView === "short" && !it.short_rel) currentDlgView = "anim";
+    dlg.querySelectorAll("[data-view]").forEach((b) => {
+      b.classList.toggle("accent", b.dataset.view === currentDlgView);
+    });
+
+    syncFxSidebar(p);
+    refreshInspectorStageOnly(it);
+
+    // Mode flag buttons
+    $("dlgFlagRow").innerHTML = `
+      <button type="button" class="flag-btn f-crop ${p.mode === "crop" ? "active" : ""}" data-dlg-mode="crop">✂️ Кроп</button>
+      <button type="button" class="flag-btn f-extend ${p.mode === "extend" ? "active" : ""}" data-dlg-mode="extend">↔️ Нарастить</button>
+      <button type="button" class="flag-btn f-manual ${p.mode === "manual" ? "active" : ""}" data-dlg-mode="manual">🛠 Вручную</button>
+      ${it.native_16x9 ? `<button type="button" class="flag-btn f-native ${p.mode === "native_16x9" ? "active" : ""}" data-dlg-mode="native_16x9">🎞 16:9</button>` : ""}
+    `;
+
+    // Mode details
+    const md = $("dlgModeDetails");
+    if (p.mode === "crop") {
+      md.innerHTML = `
+        <label class="tune-field">Позиция окна 16:9 по Y: <strong>${p.crop_y}%</strong>
+          <input id="dlgCropY" type="range" min="0" max="100" step="1" value="${p.crop_y}">
+        </label>
+        <div style="font-size:11px;color:var(--muted)">При апскейде 1080→1920 вырезается полоса высотой 1080px из 1920px.</div>`;
+      $("dlgCropY").addEventListener("change", (e) => saveDecision(it.id, { mode: "crop", crop_y: Number(e.target.value) }, true));
+    } else if (p.mode === "extend" || !p.mode) {
+      const hint = (it.edge_hint && it.edge_hint.suggested_extend) || "smear";
+      const edgeHex = ((it.edge_hint && it.edge_hint.left_hex) || "#000000").toUpperCase();
+      const hasExplicitSolid = p.extend_style === "solid" && !!p.solid_color;
+      const solidVal = (p.solid_color || edgeHex || "#000000").toUpperCase();
+      const hasEyeDropper = typeof window.EyeDropper === "function";
+      md.innerHTML = `
+        <div class="style-pills">
+          ${["smear", "solid", "mirror", "blur"].map((st) => `
+            <button type="button" class="st-btn ${p.extend_style === st ? "active" : ""}" data-dlg-style="${st}">${EXTEND_LABELS[st]}</button>
+          `).join("")}
+          <span class="meta-chip">совет: ${esc(EXTEND_LABELS[hint])}</span>
+        </div>
+        <div class="solid-row">
+          <label class="solid-check" title="Подложить сплошной цвет под квадрат (обнуляет зерно, отступ и растушёвку)">
+            <input id="dlgSolidBox" type="checkbox" ${hasExplicitSolid ? "checked" : ""}>
+            Подложить солид
+          </label>
+          <div class="solid-controls">
+            <input id="dlgSolidColor" type="color" value="${esc(solidVal)}" title="Цвет солида">
+            <input id="dlgSolidHex" class="hex-input" type="text" value="${esc(solidVal)}" maxlength="7" placeholder="#000000" aria-label="HEX цвет солида">
+            <button id="dlgSolidBlack" type="button" class="btn xs">⬛ Чёрный</button>
+            <button id="dlgSolidWhite" type="button" class="btn xs">⬜ Белый</button>
+            <button id="dlgAutoColor" type="button" class="btn xs" title="Подставить цвет левого края">🎨 С края</button>
+            ${hasEyeDropper ? `<button id="dlgEyeDropper" type="button" class="btn xs" title="Взять пипеткой цвет с экрана">💧 Пипетка</button>` : ""}
+          </div>
+        </div>
+        <div class="tune-grid">
+          <label class="tune-field">Отступ края <strong>${p.edge_inset}px</strong>
+            <input id="dlgInset" type="range" min="0" max="60" step="2" value="${p.edge_inset}">
+          </label>
+          <label class="tune-field">Мягкий стык <strong>${p.feather_px}px</strong>
+            <input id="dlgFeather" type="range" min="0" max="120" step="4" value="${p.feather_px}">
+          </label>
+          <label class="tune-field">Зерно <strong>${p.grain}</strong>
+            <input id="dlgGrain" type="range" min="0" max="15" step="1" value="${p.grain}">
+          </label>
+        </div>`;
+      const applySolid = (hex) => saveDecision(it.id, {
+        mode: "extend",
+        extend_style: "solid",
+        solid_color: String(hex).toUpperCase(),
+        grain: 0,
+        edge_inset: 0,
+        feather_px: 0,
+      }, true).catch((e) => showToast(e.message, "err"));
+
+      md.querySelectorAll("[data-dlg-style]").forEach((b) => {
+        b.addEventListener("click", () => saveDecision(it.id, { mode: "extend", extend_style: b.dataset.dlgStyle }, true));
+      });
+      $("dlgSolidBox").addEventListener("change", (e) => {
+        if (e.target.checked) applySolid(p.solid_color || edgeHex || "#000000");
+        else saveDecision(it.id, { solid_color: "", grain: 4, edge_inset: 6, feather_px: 24 }, true).catch((err) => showToast(err.message, "err"));
+      });
+      $("dlgSolidColor").addEventListener("change", (e) => applySolid(e.target.value));
+      $("dlgSolidHex").addEventListener("change", (e) => {
+        let v = String(e.target.value || "").trim().toUpperCase();
+        if (/^[0-9A-F]{6}$/.test(v)) v = "#" + v;
+        if (/^#[0-9A-F]{6}$/.test(v)) applySolid(v);
+        else showToast("Нужен формат #RRGGBB, например #000000", "err");
+      });
+      $("dlgSolidBlack").addEventListener("click", () => applySolid("#000000"));
+      $("dlgSolidWhite").addEventListener("click", () => applySolid("#FFFFFF"));
+      $("dlgAutoColor").addEventListener("click", () => applySolid(edgeHex));
+      if ($("dlgEyeDropper")) {
+        $("dlgEyeDropper").addEventListener("click", async () => {
+          try {
+            const res = await new window.EyeDropper().open();
+            if (res && res.sRGBHex) applySolid(res.sRGBHex);
+          } catch {
+            // Cancelled
+          }
+        });
+      }
+      $("dlgInset").addEventListener("change", (e) => saveDecision(it.id, { mode: "extend", edge_inset: Number(e.target.value) }, true));
+      $("dlgFeather").addEventListener("change", (e) => saveDecision(it.id, { mode: "extend", feather_px: Number(e.target.value) }, true));
+      $("dlgGrain").addEventListener("change", (e) => saveDecision(it.id, { mode: "extend", grain: Number(e.target.value) }, true));
+    } else if (p.mode === "manual") {
+      md.innerHTML = `
+        <div>Файл: <strong>${esc(p.manual_path || "не выбран")}</strong></div>
+        <div style="display:flex;gap:6px">
+          <button id="dlgPickManual" type="button" class="btn sm accent">Выбрать 16:9 файл…</button>
+          ${p.manual_path ? `<button id="dlgClearManual" type="button" class="btn sm">Сбросить</button>` : ""}
+        </div>`;
+      $("dlgPickManual").addEventListener("click", async () => {
+        const res = await apiPost("/api/widescreen/pick-manual", { id: it.id, label: `Day ${it.day_number}` });
+        if (!res.cancelled && res.item) {
+          counts = res.counts || counts;
+          cardPreviewOn.add(it.id);
+          replaceItemInState(res.item);
+          renderSummaryBar();
+          renderInspector();
+        }
+      });
+      if ($("dlgClearManual")) {
+        $("dlgClearManual").addEventListener("click", () => saveDecision(it.id, { manual_path: "" }));
+      }
+    } else if (p.mode === "native_16x9") {
+      md.innerHTML = `<div>Готовый бэкап: <strong>${esc(it.native_16x9 ? it.native_16x9.rel_path : "—")}</strong></div>`;
+    }
+
+    $("dlgFlagRow").querySelectorAll("[data-dlg-mode]").forEach((b) => {
+      b.addEventListener("click", () => saveDecision(it.id, { mode: b.dataset.dlgMode }, true));
+    });
+
+    // Projects in modal
+    const dp = $("dlgProjects");
+    const projs = [];
+    if (it.short_rel) {
+      projs.push(`<span class="src-badge ext-short" title="Эталонный Shorts 9:16: ${esc(it.short_rel)}"><button type="button" data-dlg-reveal="${esc(it.short_rel)}">📱 Shorts (${it.short_duration.toFixed(1)}s)</button><button type="button" class="open-ico" data-dlg-open="${esc(it.short_rel)}" title="Открыть Shorts">↗</button></span>`);
+    }
+    if (it.native_16x9) {
+      projs.push(`<span class="src-badge ext-169"><button type="button" data-dlg-reveal="${esc(it.native_16x9.rel_path)}">🎞 ${esc(it.native_16x9.name)}</button><button type="button" class="open-ico" data-dlg-open="${esc(it.native_16x9.rel_path)}">↗</button></span>`);
+    }
+    for (const pr of (it.projects || [])) {
+      projs.push(`<span class="src-badge ${extClass(pr.ext)}" title="${esc(pr.reason)}"><button type="button" data-dlg-reveal="${esc(pr.rel_path)}">${esc(pr.name)} (${pr.size_mb} МБ)</button><button type="button" class="open-ico" data-dlg-open="${esc(pr.rel_path)}">↗</button></span>`);
+    }
+    dp.innerHTML = projs.length ? projs.join("") : `<span style="font-size:12px;color:var(--muted)">Исходники AE/PSD не найдены автоматически.</span>`;
+    dp.querySelectorAll("[data-dlg-reveal]").forEach((b) => b.addEventListener("click", () => apiPost("/api/reveal", { path: b.dataset.dlgReveal }).catch((e) => showToast(e.message, "err"))));
+    dp.querySelectorAll("[data-dlg-open]").forEach((b) => b.addEventListener("click", () => apiPost("/api/open-file", { path: b.dataset.dlgOpen }).catch((e) => showToast(e.message, "err"))));
+
+    $("dlgNote").value = p.note || "";
+    $("dlgApproveBtn").classList.toggle("active", p.approved);
+    $("dlgApproveBtn").textContent = p.approved ? "✓ Утверждено" : "✓ Утвердить";
+    $("dlgApproveBtn").disabled = !p.mode;
+    $("dlgRenderBtn").disabled = !p.mode;
+    $("dlgRenderBtn").textContent = it.stale ? "↻ Перерендер 16:9" : "🎬 Рендер 16:9";
+    $("dlgRevealRendered").style.display = it.rendered ? "inline-flex" : "none";
+    $("dlgRenderMeta").innerHTML = it.rendered
+      ? `✅ Готово: <strong>${esc(it.rendered_rel)}</strong>${it.stale ? " <span style='color:#fde68a'>(настройки изменились — нужен перерендер)</span>" : ""}`
+      : `Ещё не отрендерено. Звук возьмётся автоматически из <code>${esc(it.short_rel || "projects/<slug>/output/shorts/videos/")}</code>.`;
+  }
+
+  dlg.querySelectorAll("[data-view]").forEach((b) => {
+    b.addEventListener("click", () => { currentDlgView = b.dataset.view; renderInspector(); });
+  });
+  $("dlgRefreshPreview").addEventListener("click", () => {
+    if (currentDlgView !== "anim" && currentDlgView !== "preview") currentDlgView = "anim";
+    renderInspector();
+  });
+  $("dlgNote").addEventListener("change", () => {
+    if (currentDlgId) saveDecision(currentDlgId, { note: $("dlgNote").value }).catch((e) => showToast(e.message, "err"));
+  });
+  $("dlgApproveBtn").addEventListener("click", () => {
+    const it = allItems.find((x) => x.id === currentDlgId);
+    if (it) saveDecision(it.id, { approved: !(it.entry && it.entry.approved) }).catch((e) => showToast(e.message, "err"));
+  });
+  $("dlgRenderBtn").addEventListener("click", () => {
+    if (currentDlgId) renderOne(currentDlgId, $("dlgRenderBtn"));
+  });
+  $("dlgRevealRendered").addEventListener("click", () => {
+    const it = allItems.find((x) => x.id === currentDlgId);
+    if (it && it.rendered_rel) apiPost("/api/reveal", { path: it.rendered_rel }).catch((e) => showToast(e.message, "err"));
+  });
+
+  // Photo Studio (Post-FX) Sidebar Controls
+  $("dlgBypassBtn").addEventListener("click", () => {
+    fxBypass = !fxBypass;
+    const it = allItems.find((x) => x.id === currentDlgId);
+    if (!it) return;
+    $("dlgBypassBtn").classList.toggle("fx-btn-active", fxBypass);
+    $("dlgBypassBtn").textContent = fxBypass ? "👁 Показать с FX" : "👁 Оригинал (A/B)";
+    refreshInspectorStageOnly(it);
+  });
+
+  $("dlgShowMask").addEventListener("change", () => {
+    const it = allItems.find((x) => x.id === currentDlgId);
+    if (it) renderMaskOverlay(effectiveParams(it));
+  });
+
+  $("dlgCopyFx").addEventListener("click", () => {
+    const it = allItems.find((x) => x.id === currentDlgId);
+    if (!it) return;
+    const p = effectiveParams(it);
+    fxClipboard = {};
+    for (const k of FX_KEYS) fxClipboard[k] = p[k];
+    $("dlgPasteFx").disabled = false;
+    showToast("Настройки Post-FX скопированы", "ok");
+  });
+
+  $("dlgPasteFx").addEventListener("click", () => {
+    if (!fxClipboard || !currentDlgId) return;
+    fxBypass = false;
+    applyFxPatchLive({ ...fxClipboard }, true);
+    const it = allItems.find((x) => x.id === currentDlgId);
+    if (it) syncFxSidebar(effectiveParams(it));
+    showToast("Post-FX вставлены", "ok");
+  });
+
+  $("fxMaskRectBtn").addEventListener("click", () => {
+    $("fxMaskRectBtn").classList.add("active");
+    $("fxMaskCircleBtn").classList.remove("active");
+    $("fx_mask_round").disabled = false;
+    applyFxPatchLive({ fx_mask_shape: "rect" }, true);
+  });
+  $("fxMaskCircleBtn").addEventListener("click", () => {
+    $("fxMaskCircleBtn").classList.add("active");
+    $("fxMaskRectBtn").classList.remove("active");
+    $("fx_mask_round").disabled = true;
+    applyFxPatchLive({ fx_mask_shape: "circle" }, true);
+  });
+  $("fxMaskFitSquare").addEventListener("click", () => {
+    const patch = { fx_mask_shape: "rect", fx_mask_w: 56, fx_mask_h: 94, fx_mask_round: 18, fx_mask_x: 0, fx_mask_y: 0 };
+    applyFxPatchLive(patch, true);
+    const it = allItems.find((x) => x.id === currentDlgId);
+    if (it) syncFxSidebar(effectiveParams(it));
+  });
+
+  $("studioSidebar").querySelectorAll('input[type="range"][data-fx]').forEach((el) => {
+    syncSliderFill(el);
+    el.addEventListener("input", () => {
+      const key = el.dataset.fx;
+      const val = key === "fx_bloom_stretch" ? Number(el.value) : Math.round(Number(el.value));
+      syncSliderFill(el);
+      const valEl = $("val_" + key);
+      if (valEl) valEl.textContent = formatFxReadout(key, val);
+      fxBypass = false;
+      $("dlgBypassBtn").classList.remove("fx-btn-active");
+      $("dlgBypassBtn").textContent = "👁 Оригинал (A/B)";
+      applyFxPatchLive({ [key]: val }, false);
+    });
+  });
+
+  $("fx_edge_vdisp_anim").addEventListener("change", (e) => {
+    fxBypass = false;
+    applyFxPatchLive({ fx_edge_vdisp_anim: !!e.target.checked }, true);
+  });
+  $("fx_edge_vignette_color").addEventListener("input", (e) => {
+    fxBypass = false;
+    applyFxPatchLive({ fx_edge_vignette_color: String(e.target.value || "#000000").toUpperCase() }, false);
+  });
+  $("fxVigBlack").addEventListener("click", () => {
+    $("fx_edge_vignette_color").value = "#000000";
+    applyFxPatchLive({ fx_edge_vignette_color: "#000000" }, true);
+  });
+
+  // LUT controls
+  $("fxLutCats").addEventListener("click", (ev) => {
+    const btn = ev.target.closest("[data-lut-cat]");
+    if (!btn) return;
+    fxLutCategory = btn.dataset.lutCat;
+    $("fxLutCats").querySelectorAll("[data-lut-cat]").forEach((b) => b.classList.toggle("active", b === btn));
+    const it = allItems.find((x) => x.id === currentDlgId);
+    populateLutSelect(it ? effectiveParams(it).fx_lut : "");
+  });
+  $("fxLutSelect").addEventListener("change", (e) => {
+    fxBypass = false;
+    applyFxPatchLive({ fx_lut: e.target.value || "" }, true);
+  });
+  function stepLut(delta) {
+    const list = getFilteredLuts();
+    if (!list.length) return;
+    const cur = $("fxLutSelect").value || "";
+    const idx = list.findIndex((l) => l.id === cur);
+    const nextIdx = idx < 0
+      ? (delta > 0 ? 0 : list.length - 1)
+      : (idx + delta + list.length) % list.length;
+    const nextId = list[nextIdx].id;
+    $("fxLutSelect").value = nextId;
+    fxBypass = false;
+    applyFxPatchLive({ fx_lut: nextId }, true);
+  }
+  $("fxLutPrev").addEventListener("click", () => stepLut(-1));
+  $("fxLutNext").addEventListener("click", () => stepLut(1));
+  $("fxLutClear").addEventListener("click", () => {
+    $("fxLutSelect").value = "";
+    applyFxPatchLive({ fx_lut: "" }, true);
+  });
+
+  // Presets
+  $("fxPresetsStrip").addEventListener("click", async (ev) => {
+    const delBtn = ev.target.closest("[data-del-preset]");
+    if (delBtn) {
+      const pid = delBtn.dataset.delPreset;
+      try {
+        const res = await apiPost("/api/widescreen/fx-presets", { action: "delete", id: pid });
+        fxPresets = res.presets || fxPresets;
+        renderPresetsStrip();
+        showToast("Пресет удалён", "ok");
+      } catch (e) {
+        showToast(e.message, "err");
+      }
+      return;
+    }
+    const appBtn = ev.target.closest("[data-apply-preset]");
+    if (appBtn) {
+      const pr = fxPresets.find((x) => x.id === appBtn.dataset.applyPreset);
+      if (!pr || !currentDlgId) return;
+      fxBypass = false;
+      applyFxPatchLive({ ...pr.fx }, true);
+      const it = allItems.find((x) => x.id === currentDlgId);
+      if (it) syncFxSidebar(effectiveParams(it));
+      showToast(`Применён пресет: ${pr.name}`, "ok");
+    }
+  });
+
+  $("fxResetAll").addEventListener("click", () => {
+    fxBypass = false;
+    applyFxPatchLive({ ...FX_DEFAULTS }, true);
+    const it = allItems.find((x) => x.id === currentDlgId);
+    if (it) syncFxSidebar(effectiveParams(it));
+    showToast("Все Post-FX сброшены", "ok");
+  });
+
+  $("fxToggleSavePreset").addEventListener("click", () => {
+    $("fxSavePresetRow").classList.toggle("open");
+    if ($("fxSavePresetRow").classList.contains("open")) $("fxPresetNameInput").focus();
+  });
+  $("fxSavePresetCancel").addEventListener("click", () => {
+    $("fxSavePresetRow").classList.remove("open");
+    $("fxPresetNameInput").value = "";
+  });
+  $("fxSavePresetConfirm").addEventListener("click", async () => {
+    const name = $("fxPresetNameInput").value.trim();
+    if (!name) {
+      showToast("Введи название пресета", "err");
+      return;
+    }
+    const it = allItems.find((x) => x.id === currentDlgId);
+    if (!it) return;
+    const p = effectiveParams(it);
+    const fx = {};
+    for (const k of FX_KEYS) fx[k] = p[k];
+    try {
+      const res = await apiPost("/api/widescreen/fx-presets", { action: "save", name, fx });
+      fxPresets = res.presets || fxPresets;
+      renderPresetsStrip();
+      $("fxSavePresetRow").classList.remove("open");
+      $("fxPresetNameInput").value = "";
+      showToast(`Пресет «${name}» сохранён`, "ok");
+    } catch (e) {
+      showToast(e.message, "err");
+    }
+  });
+
+  function stepInspector(delta) {
+    if (!currentDlgId || !renderedListIds.length) return;
+    const idx = renderedListIds.indexOf(currentDlgId);
+    if (idx < 0) return;
+    const nextIdx = (idx + delta + renderedListIds.length) % renderedListIds.length;
+    currentDlgId = renderedListIds[nextIdx];
+    currentDlgView = "anim";
+    renderInspector();
+  }
+  $("dlgPrev").addEventListener("click", () => stepInspector(-1));
+  $("dlgNext").addEventListener("click", () => stepInspector(1));
+  document.addEventListener("keydown", (e) => {
+    if (!dlg.open) return;
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (e.key === "ArrowLeft") { e.preventDefault(); stepInspector(-1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); stepInspector(1); }
+  });
+
+  loadState();
+})();
+</script>
+</body>
+</html>

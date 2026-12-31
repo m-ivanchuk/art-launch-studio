@@ -1,0 +1,48 @@
+# macOS & Python
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.cache/
+
+# Secrets & local credentials (NEVER commit!)
+.env
+.env.local
+.secrets/
+*client_secret*.json
+*token*.json
+
+# Multi-project isolation: ONLY projects/_template/ is tracked in this template repo.
+# To deploy your own PRIVATE autopilot repo for a specific project <slug>,
+# uncomment and replace <slug> below:
+#   !projects/<slug>/
+#   projects/<slug>/*
+#   !projects/<slug>/project.json
+#   !projects/<slug>/data/
+#   projects/<slug>/data/*
+#   !projects/<slug>/data/publish_log.json
+#   !projects/<slug>/output/
+#   projects/<slug>/output/*
+#   !projects/<slug>/output/shorts/
+#   projects/<slug>/output/shorts/*
+#   !projects/<slug>/output/shorts/*.csv
+#   !projects/<slug>/logs/
+projects/*
+!projects/_template/
+!projects/_template/**
+
+# Shared local LUTs & temporary archives
+luts/
+_archive/
+
+# Heavy media binaries (keep in Cloudflare R2 / local disk, NOT in Git)
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+*.wav
+*.mp3
+*.zip
+*.tar.gz

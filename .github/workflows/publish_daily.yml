@@ -1,0 +1,133 @@
+name: Daily Publish & Buffer Sync
+
+on:
+  schedule:
+    # Runs daily at 16:17 UTC (off-minute avoids top-of-hour jitter)
+    - cron: "17 16 * * *"
+  workflow_dispatch:
+    inputs:
+      project_slug:
+        description: "Project folder inside projects/<slug>/ (defaults to vars.PROJECT_SLUG)"
+        required: false
+        default: ""
+      target_date:
+        description: "Override UTC date (YYYY-MM-DD, leave empty for today UTC)"
+        required: false
+        default: ""
+      only_platforms:
+        description: "Comma-separated subset (e.g. youtube,bluesky) or empty for all"
+        required: false
+        default: ""
+      dry_run:
+        description: "Simulate without calling APIs or saving state"
+        required: false
+        type: boolean
+        default: false
+      weekly_digest:
+        description: "Force-include weekly copy-ready batch lists for manual platforms"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-daily-state
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PROJECT_SLUG: ${{ inputs.project_slug || vars.PROJECT_SLUG }}
+      # Cloudflare R2
+      R2_PUBLIC_BASE_URL: ${{ secrets.R2_PUBLIC_BASE_URL }}
+      R2_KEY_PREFIX: ${{ vars.R2_KEY_PREFIX || 'videos' }}
+      R2_SQUARE_KEY_PREFIX: ${{ vars.R2_SQUARE_KEY_PREFIX || 'square' }}
+      # Telegram
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      # YouTube Shorts
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      YT_PLAYLIST_ID: ${{ vars.YT_PLAYLIST_ID }}
+      YT_BUFFER_DAYS: ${{ vars.YT_BUFFER_DAYS || '14' }}
+      YT_MAX_UPLOADS_PER_RUN: ${{ vars.YT_MAX_UPLOADS_PER_RUN || '4' }}
+      # Bluesky
+      BSKY_HANDLE: ${{ vars.BSKY_HANDLE }}
+      BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
+      # Instagram Reels
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      IG_TOKEN_ISSUED_AT: ${{ vars.IG_TOKEN_ISSUED_AT }}
+      IG_SHARE_TO_FEED: ${{ vars.IG_SHARE_TO_FEED || 'true' }}
+      # Threads
+      THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+      THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+      THREADS_TOKEN_ISSUED_AT: ${{ vars.THREADS_TOKEN_ISSUED_AT }}
+      # Pinterest
+      PINTEREST_MODE: ${{ vars.PINTEREST_MODE || 'manual' }}
+      PINTEREST_APP_ID: ${{ secrets.PINTEREST_APP_ID }}
+      PINTEREST_APP_SECRET: ${{ secrets.PINTEREST_APP_SECRET }}
+      PINTEREST_REFRESH_TOKEN: ${{ secrets.PINTEREST_REFRESH_TOKEN }}
+      PINTEREST_BOARD_ID: ${{ vars.PINTEREST_BOARD_ID }}
+      PINTEREST_FALLBACK_LINK: ${{ vars.PINTEREST_FALLBACK_LINK }}
+      # TikTok
+      TIKTOK_MODE: ${{ vars.TIKTOK_MODE || 'manual_studio' }}
+      TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+      TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+      TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+      # Manual reminder cadence
+      MANUAL_WARN_DAYS: ${{ vars.MANUAL_WARN_DAYS || '3' }}
+      WEEKLY_DIGEST_WEEKDAY: ${{ vars.WEEKLY_DIGEST_WEEKDAY || '6' }}
+      SNAPCHAT_ENABLED: ${{ vars.SNAPCHAT_ENABLED || 'false' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run daily publisher
+        shell: bash
+        run: |
+          if [ -z "$PROJECT_SLUG" ]; then
+            echo "ERROR: Set repository variable PROJECT_SLUG (or pass project_slug input)." >&2
+            exit 1
+          fi
+          CMD=(python3 scripts/publish_daily.py --project "$PROJECT_SLUG" run)
+          if [ -n "${{ inputs.target_date }}" ]; then
+            CMD+=(--date "${{ inputs.target_date }}")
+          fi
+          if [ -n "${{ inputs.only_platforms }}" ]; then
+            CMD+=(--only "${{ inputs.only_platforms }}")
+          fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            CMD+=(--dry-run)
+          fi
+          if [ "${{ inputs.weekly_digest }}" = "true" ]; then
+            CMD+=(--weekly-digest)
+          fi
+          "${CMD[@]}"
+
+      - name: Commit updated publish_log.json and daily log
+        if: always() && inputs.dry_run != true
+        shell: bash
+        run: |
+          git config user.name "Art Launch Publisher Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add "projects/$PROJECT_SLUG/data/publish_log.json" "projects/$PROJECT_SLUG/logs/" || true
+          if git diff --cached --quiet; then
+            echo "No state/log changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(publish): sync $PROJECT_SLUG state $(date -u +%Y-%m-%d)"
+          git push

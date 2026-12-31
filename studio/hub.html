@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>Art Launch Studio — Hub</title>
+<link rel="stylesheet" href="/studio/studio_nav.css">
+<script src="/studio/studio_nav.js" defer></script>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0c10;
+    --surface: #131620;
+    --surface-2: #191d2a;
+    --border: #262b3d;
+    --border-hi: #3f4766;
+    --text: #eef0f6;
+    --muted: #939bb4;
+    --accent: #7c5cff;
+    --accent-hi: #b8a6ff;
+    --cyan: #06b6d4;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+    background:
+      radial-gradient(900px 420px at 12% -10%, rgba(124, 92, 255, 0.14), transparent 60%),
+      radial-gradient(760px 380px at 88% -8%, rgba(6, 182, 212, 0.11), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  main { max-inline-size: 1320px; margin-inline: auto; padding: 26px 20px 56px; }
+  .hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-block-end: 20px; }
+  .hero h1 { margin: 0; font-size: clamp(22px, 3vw, 29px); font-weight: 800; letter-spacing: -0.025em; }
+  .hero-sub { margin: 6px 0 0; color: var(--muted); font-size: 13.5px; max-inline-size: 62ch; }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .proj-select {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border-hi);
+    border-radius: 9px;
+    padding: 7px 10px;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font: inherit; font-size: 12.5px; font-weight: 600;
+    text-decoration: none; cursor: pointer; transition: background 0.12s, border-color 0.12s;
+  }
+  .btn:hover { background: var(--surface-2); border-color: var(--border-hi); text-decoration: none; }
+  .btn-primary { background: rgba(124, 92, 255, 0.22); border-color: rgba(124, 92, 255, 0.6); color: #f3efff; }
+  .btn-primary:hover { background: rgba(124, 92, 255, 0.34); border-color: rgba(124, 92, 255, 0.85); }
+  .btn:focus-visible, .doc-item:focus-visible, .folder-btn:focus-visible, summary:focus-visible, .proj-select:focus-visible {
+    outline: 2px solid var(--accent-hi); outline-offset: 2px;
+  }
+  .welcome-banner {
+    display: none; margin-block-end: 18px; padding: 14px 16px; border-radius: 12px;
+    background: rgba(124, 92, 255, 0.12); border: 1px solid rgba(124, 92, 255, 0.45);
+    color: #e9d5ff; font-size: 13px;
+  }
+  .welcome-banner code { background: rgba(0, 0, 0, 0.35); padding: 2px 6px; border-radius: 5px; color: #fff; }
+  .section-title {
+    margin: 26px 0 12px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em;
+    text-transform: uppercase; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+  .tool-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; display: flex; flex-direction: column; gap: 11px; transition: border-color 0.15s, background 0.15s;
+  }
+  .tool-card:hover { border-color: var(--border-hi); background: #161a26; }
+  .tool-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .tool-icon {
+    inline-size: 36px; block-size: 36px; border-radius: 10px; display: grid; place-items: center;
+    font-size: 18px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); flex-shrink: 0;
+  }
+  .tool-title { margin: 0; font-size: 15.5px; font-weight: 700; }
+  .tool-desc { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+  .tool-metric { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tool-metric strong { color: var(--text); font-size: 14px; }
+  progress.hub-progress {
+    appearance: none; border: 0 solid; overflow: clip; inline-size: 100%; block-size: 7px; border-radius: 999px;
+    background: #23283a; --progress-bar-radius: 999px; --progress-bar-fill: linear-gradient(90deg, var(--accent), var(--cyan));
+  }
+  progress.hub-progress::-webkit-progress-bar { background: transparent; }
+  progress.hub-progress::-webkit-progress-value { background: var(--progress-bar-fill); border-radius: var(--progress-bar-radius); transition: inline-size 0.3s ease; }
+  progress.hub-progress::-moz-progress-bar { background: var(--progress-bar-fill); border-radius: var(--progress-bar-radius); transition: inline-size 0.3s ease; }
+  progress.hub-progress.is-green { --progress-bar-fill: linear-gradient(90deg, #16a34a, #4ade80); }
+  progress.hub-progress.is-cyan { --progress-bar-fill: linear-gradient(90deg, #0891b2, #38bdf8); }
+  .tool-footer { margin-block-start: auto; display: flex; gap: 8px; }
+  .tool-footer .btn { flex: 1 1 auto; }
+  .platforms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px; }
+  .pf-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 13px; display: flex; flex-direction: column; gap: 6px; }
+  .pf-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .pf-name { font-weight: 700; font-size: 13px; }
+  .pf-badge { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+  .pf-badge.auto { background: rgba(6, 182, 212, 0.14); border-color: rgba(6, 182, 212, 0.45); color: #67e8f9; }
+  .pf-badge.manual { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+  .pf-meta { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .pf-meta strong { color: var(--text); }
+  .split-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-block-start: 6px; }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .panel h2 { margin: 0 0 12px; font-size: 15px; font-weight: 700; }
+  .folders-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+  .folder-btn {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px 11px;
+    border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    font: inherit; text-align: left; cursor: pointer; transition: border-color 0.12s, background 0.12s;
+  }
+  .folder-btn:hover:not(:disabled) { border-color: var(--accent); background: #1f2436; }
+  .folder-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .folder-label { font-size: 12.5px; font-weight: 600; }
+  .folder-path { font-size: 10.5px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
+  .docs-list { display: grid; gap: 6px; }
+  .doc-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; inline-size: 100%;
+    padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: border-color 0.12s, background 0.12s;
+  }
+  .doc-item:hover { border-color: var(--cyan); background: #1b2232; }
+  .doc-title { font-size: 12.5px; font-weight: 600; }
+  .doc-file { font-size: 11px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; flex-shrink: 0; }
+  details.repo-map { margin-block-start: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 13px 16px; }
+  details.repo-map summary { cursor: pointer; font-weight: 700; font-size: 14px; }
+  .map-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-block-start: 14px; font-size: 12.5px; color: var(--muted); }
+  .map-col { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .map-col h3 { margin: 0 0 8px; font-size: 13px; color: var(--text); }
+  .map-col ul { margin: 0; padding-inline-start: 18px; display: grid; gap: 4px; }
+  .map-col code { color: #e2e8f0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
+  dialog {
+    inline-size: min(920px, calc(100dvw - 24px)); max-block-size: calc(100dvh - 48px);
+    padding: 0; border: 1px solid var(--border-hi); border-radius: 16px;
+    background: #12151f; color: var(--text); box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72); overflow: hidden;
+  }
+  dialog#newProjectDialog { inline-size: min(500px, calc(100dvw - 24px)); }
+  dialog::backdrop { background: rgba(5, 6, 10, 0.72); backdrop-filter: blur(4px); }
+  .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-block-end: 1px solid var(--border); background: #171b27; }
+  .dialog-head h3 { margin: 0; font-size: 15px; font-weight: 700; }
+  .dialog-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .dialog-body { padding: 18px 20px 24px; overflow: auto; max-block-size: calc(100dvh - 125px); font-size: 13.5px; line-height: 1.6; }
+  .form-grid { display: grid; gap: 12px; }
+  .field { display: grid; gap: 5px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .field input {
+    background: #0d1018; border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text); padding: 8px 10px; font: inherit; font-size: 13px;
+  }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .md-content h1, .md-content h2, .md-content h3 { margin: 18px 0 8px; line-height: 1.3; }
+  .md-content h1:first-child { margin-block-start: 0; }
+  .md-content p, .md-content li { color: #dbe1f0; }
+  .md-content code { background: rgba(255, 255, 255, 0.08); padding: 1px 5px; border-radius: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #e2e8f0; }
+  .md-content pre { background: #0a0c12; border: 1px solid var(--border); border-radius: 10px; padding: 12px; overflow-x: auto; }
+  .md-content pre code { background: none; padding: 0; }
+  .toast {
+    position: fixed; inset-block-end: 18px; inset-inline-end: 18px; z-index: 400;
+    padding: 9px 14px; border-radius: 10px; background: #1b2232; border: 1px solid var(--border-hi);
+    color: var(--text); font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none;
+    transform: translateY(8px); transition: opacity 0.18s, transform 0.18s;
+  }
+  .toast.is-visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div>
+      <h1 id="heroTitle">Art Launch Studio</h1>
+      <p class="hero-sub" id="heroSub">
+        Чистая мультипроектная студия: все исходники, списки, рендеры и логи каждого проекта
+        живут строго внутри своей папки <code>projects/&lt;slug&gt;/</code>.
+      </p>
+    </div>
+    <div class="hero-actions">
+      <select class="proj-select" id="projectSelect" aria-label="Выбор проекта"></select>
+      <button type="button" class="btn btn-primary" id="newProjBtn">+ Новый проект</button>
+      <button type="button" class="btn" id="refreshBtn">↻ Обновить</button>
+    </div>
+  </section>
+
+  <div class="welcome-banner" id="welcomeBanner" role="status">
+    Сейчас открыт пустой шаблон <code>_template</code>. Нажми <strong>+ Новый проект</strong>
+    или запусти <code>python3 scripts/new_project.py my-series --title "100 Days"</code>, чтобы создать изолированную папку для своего проекта.
+  </div>
+
+  <div class="section-title">
+    <span>Инструменты студии</span>
+    <span id="summaryLine" style="text-transform:none; letter-spacing:0; font-weight:500;">Загрузка данных…</span>
+  </div>
+
+  <section class="tools-grid" aria-label="Студии проекта">
+    <article class="tool-card">
+      <div class="tool-head">
+        <div>
+          <h2 class="tool-title">Review &amp; HQ Studio</h2>
+          <p class="tool-desc">Каталог исходников, сравнение с HQ и ручная привязка файлов.</p>
+        </div>
+        <div class="tool-icon" aria-hidden="true">🎞</div>
+      </div>
+      <div class="tool-metric"><span>HQ / каталог</span><strong id="m-review-val">—</strong></div>
+      <progress class="hub-progress is-cyan" id="p-review" max="100" value="0" aria-label="Прогресс HQ"></progress>
+      <div class="tool-footer"><a class="btn btn-primary" href="/review">Открыть Review</a></div>
+    </article>
+
+    <article class="tool-card">
+      <div class="tool-head">
+        <div>
+          <h2 class="tool-title">План релиза</h2>
+          <p class="tool-desc">Расписание проекта, замены в media_1080 и подписи к постам.</p>
+        </div>
+        <div class="tool-icon" aria-hidden="true">📅</div>
+      </div>
+      <div class="tool-metric"><span>Файлов в media_1080</span><strong id="m-plan-val">—</strong></div>
+      <progress class="hub-progress is-green" id="p-plan" max="100" value="0" aria-label="Прогресс media_1080"></progress>
+      <div class="tool-footer"><a class="btn btn-primary" href="/plan">Открыть План</a></div>
+    </article>
+
+    <article class="tool-card">
+      <div class="tool-head">
+        <div>
+          <h2 class="tool-title">Студия озвучания</h2>
+          <p class="tool-desc">SFX, эмбиенты, музыкальные слои и контроль звука.</p>
+        </div>
+        <div class="tool-icon" aria-hidden="true">🔊</div>
+      </div>
+      <div class="tool-metric"><span>Озвучено дней</span><strong id="m-sound-val">—</strong></div>
+      <progress class="hub-progress" id="p-sound" max="100" value="0" aria-label="Прогресс озвучания"></progress>
+      <div class="tool-footer"><a class="btn btn-primary" href="/studio/sound.html">Открыть Звук</a></div>
+    </article>
+
+    <article class="tool-card">
+      <div class="tool-head">
+        <div>
+          <h2 class="tool-title">16:9 Widescreen Studio</h2>
+          <p class="tool-desc">Full HD 1920×1080 адаптация, расширение фонов, маски и LUT.</p>
+        </div>
+        <div class="tool-icon" aria-hidden="true">🖥</div>
+      </div>
+      <div class="tool-metric"><span>Отрендрено / одобрено</span><strong id="m-ws-val">—</strong></div>
+      <progress class="hub-progress is-green" id="p-ws" max="100" value="0" aria-label="Прогресс 16:9"></progress>
+      <div class="tool-footer"><a class="btn btn-primary" href="/studio/widescreen.html">Открыть 16:9</a></div>
+    </article>
+
+    <article class="tool-card">
+      <div class="tool-head">
+        <div>
+          <h2 class="tool-title">Shorts Pack (9:16)</h2>
+          <p class="tool-desc">Вертикальные ролики со звуком, CSV-манифесты и копирование подписей.</p>
+        </div>
+        <div class="tool-icon" aria-hidden="true">📱</div>
+      </div>
+      <div class="tool-metric"><span>Shorts / Square</span><strong id="m-shorts-val">—</strong></div>
+      <progress class="hub-progress is-green" id="p-shorts" max="100" value="0" aria-label="Прогресс Shorts"></progress>
+      <div class="tool-footer"><a class="btn btn-primary" href="/shorts">Открыть Shorts</a></div>
+    </article>
+
+    <article class="tool-card">
+      <div class="tool-head">
+        <div>
+          <h2 class="tool-title">Компиляции (1:1)</h2>
+          <p class="tool-desc">Еженедельные квадратные дайджесты и заготовки под длинные видео.</p>
+        </div>
+        <div class="tool-icon" aria-hidden="true">🎬</div>
+      </div>
+      <div class="tool-metric"><span>Собрано выпусков</span><strong id="m-comp-val">—</strong></div>
+      <progress class="hub-progress is-cyan" id="p-comp" max="52" value="0" aria-label="Прогресс компиляций"></progress>
+      <div class="tool-footer"><a class="btn btn-primary" href="/compilations">Открыть Компиляции</a></div>
+    </article>
+  </section>
+
+  <div class="section-title">
+    <span>Автопилот и площадки</span>
+    <span id="platformsHint" style="text-transform:none; letter-spacing:0; font-weight:500;">data/publish_log.json</span>
+  </div>
+
+  <section class="platforms-grid" id="platformsGrid" aria-label="Статус площадок"></section>
+
+  <section class="split-grid">
+    <div class="panel">
+      <h2>📂 Папки проекта (Finder)</h2>
+      <div class="folders-grid" id="foldersGrid"></div>
+    </div>
+    <div class="panel">
+      <h2>📚 Плейбуки и инструкции</h2>
+      <div class="docs-list" id="docsList"></div>
+    </div>
+  </section>
+
+  <details class="repo-map">
+    <summary>Как устроен шаблон: Движок в Git vs Папка проекта projects/&lt;slug&gt;/</summary>
+    <div class="map-grid">
+      <div class="map-col">
+        <h3>☁️ Шаблон в Git (чистый, общий)</h3>
+        <ul>
+          <li><code>studio.py</code>, <code>Open Studio.command</code></li>
+          <li><code>scripts/</code> — универсальный движок и автопилот</li>
+          <li><code>studio/</code> — общий интерфейс (без данных проектов)</li>
+          <li><code>docs/playbooks/</code> — пошаговые гайды</li>
+          <li><code>projects/_template/</code> — пустая заготовка структуры</li>
+        </ul>
+      </div>
+      <div class="map-col">
+        <h3>📦 Один проект = одна папка</h3>
+        <ul>
+          <li><code>projects/&lt;slug&gt;/project.json</code> — настройки и хэндл</li>
+          <li><code>sources/</code>, <code>media_1080/</code>, <code>raw_sounds/</code></li>
+          <li><code>data/</code> — каталог, планы, <code>publish_log.json</code></li>
+          <li><code>output/shorts/</code>, <code>square/</code>, <code>widescreen_16x9/</code></li>
+          <li><code>pages/</code>, <code>logs/</code> — HTML и журналы автопилота</li>
+        </ul>
+      </div>
+    </div>
+  </details>
+</main>
+
+<dialog id="newProjectDialog" closedby="any" aria-labelledby="newProjTitle">
+  <div class="dialog-head">
+    <h3 id="newProjTitle">Новый арт-проект</h3>
+    <div class="dialog-actions"><button type="button" class="btn" id="newProjCloseBtn">Отмена</button></div>
+  </div>
+  <form class="dialog-body form-grid" id="newProjectForm">
+    <div class="field">
+      <label for="npSlug">Папка (slug, латиница)</label>
+      <input id="npSlug" name="slug" placeholder="100-days-world" required pattern="[a-z0-9][a-z0-9_-]{1,40}">
+    </div>
+    <div class="field">
+      <label for="npTitle">Название проекта</label>
+      <input id="npTitle" name="title" placeholder="100 Days Around the World" required>
+    </div>
+    <div class="field">
+      <label for="npHandle">Хэндл в соцсетях</label>
+      <input id="npHandle" name="handle" placeholder="@myartseries">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="npDays">Количество дней</label>
+        <input id="npDays" name="total_days" type="number" min="1" max="3660" value="100">
+      </div>
+      <div class="field">
+        <label for="npStart">Дата старта</label>
+        <input id="npStart" name="launch_date" type="date" value="2027-01-01">
+      </div>
+    </div>
+    <div class="field">
+      <label for="npTags">Базовые хештеги (через запятую)</label>
+      <input id="npTags" name="hashtags" value="#artproject, #2danimation, #digitalart">
+    </div>
+    <button type="submit" class="btn btn-primary" style="padding:10px;">Создать проект в projects/</button>
+  </form>
+</dialog>
+
+<dialog id="docDialog" closedby="any" aria-labelledby="docDialogTitle">
+  <div class="dialog-head">
+    <h3 id="docDialogTitle">Инструкция</h3>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="docRevealBtn">В Finder</button>
+      <button type="button" class="btn" id="docOpenBtn">Открыть файл</button>
+      <button type="button" class="btn" id="docCloseBtn">Закрыть</button>
+    </div>
+  </div>
+  <div class="dialog-body md-content" id="docDialogBody"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const toastEl = $("toast");
+  const docDialog = $("docDialog");
+  const newProjDialog = $("newProjectDialog");
+  let toastTimer = 0;
+  let currentDocPath = "";
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("is-visible");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("is-visible"), 2600);
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function formatDateRu(iso) {
+    if (!iso) return "—";
+    const p = String(iso).split("-");
+    return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : iso;
+  }
+  function renderInlineMd(text) {
+    let out = escapeHtml(text);
+    out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
+    out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    return out;
+  }
+  function renderMarkdown(md) {
+    const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
+    const html = [];
+    let inCode = false, codeBuf = [], listTag = null;
+    const closeList = () => { if (listTag) { html.push(`</${listTag}>`); listTag = null; } };
+    for (const raw of lines) {
+      if (raw.trim().startsWith("```")) {
+        if (!inCode) { closeList(); inCode = true; codeBuf = []; }
+        else { html.push(`<pre><code>${escapeHtml(codeBuf.join("\n"))}</code></pre>`); inCode = false; }
+        continue;
+      }
+      if (inCode) { codeBuf.push(raw); continue; }
+      const s = raw.trim();
+      if (!s) { closeList(); continue; }
+      if (s.startsWith("### ")) { closeList(); html.push(`<h3>${renderInlineMd(s.slice(4))}</h3>`); }
+      else if (s.startsWith("## ")) { closeList(); html.push(`<h2>${renderInlineMd(s.slice(3))}</h2>`); }
+      else if (s.startsWith("# ")) { closeList(); html.push(`<h1>${renderInlineMd(s.slice(2))}</h1>`); }
+      else if (/^[-*]\s+/.test(s)) {
+        if (listTag !== "ul") { closeList(); html.push("<ul>"); listTag = "ul"; }
+        html.push(`<li>${renderInlineMd(s.replace(/^[-*]\s+/, ""))}</li>`);
+      } else if (/^\d+\.\s+/.test(s)) {
+        if (listTag !== "ol") { closeList(); html.push("<ol>"); listTag = "ol"; }
+        html.push(`<li>${renderInlineMd(s.replace(/^\d+\.\s+/, ""))}</li>`);
+      } else { closeList(); html.push(`<p>${renderInlineMd(s)}</p>`); }
+    }
+    if (inCode) html.push(`<pre><code>${escapeHtml(codeBuf.join("\n"))}</code></pre>`);
+    closeList();
+    return html.join("\n");
+  }
+  function setProgress(id, value, max) {
+    const el = $(id);
+    if (!el) return;
+    el.max = Math.max(1, max);
+    el.value = Math.min(el.max, Math.max(0, value));
+  }
+
+  async function revealPath(relPath) {
+    const res = await fetch("/api/reveal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path: relPath }) });
+    const data = await res.json();
+    if (data.ok) showToast("Открыто в Finder: " + relPath);
+    else showToast("Ошибка: " + (data.error || ""));
+  }
+  async function openFile(relPath) {
+    const res = await fetch("/api/open-file", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path: relPath }) });
+    const data = await res.json();
+    if (data.ok) showToast("Открыт файл: " + relPath);
+    else showToast("Ошибка: " + (data.error || ""));
+  }
+  async function openDoc(relPath) {
+    currentDocPath = relPath;
+    $("docDialogTitle").textContent = relPath;
+    $("docDialogBody").innerHTML = "<p>Загрузка…</p>";
+    docDialog.showModal();
+    try {
+      const res = await fetch("/api/docs/read?path=" + encodeURIComponent(relPath));
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "HTTP " + res.status);
+      $("docDialogTitle").textContent = data.title || relPath;
+      $("docDialogBody").innerHTML = renderMarkdown(data.content);
+    } catch (e) {
+      $("docDialogBody").innerHTML = `<p>Ошибка загрузки: ${escapeHtml(e.message)}</p>`;
+    }
+  }
+
+  function applySummary(data) {
+    const proj = data.project || {};
+    const total = proj.total_days || 100;
+    const c = data.counts || {};
+    $("heroTitle").textContent = proj.name || "Art Launch Studio";
+    $("welcomeBanner").style.display = proj.is_template ? "block" : "none";
+    $("platformsHint").textContent = `projects/${proj.slug || "_template"}/data/publish_log.json`;
+    $("summaryLine").textContent =
+      `Старт: ${formatDateRu(proj.launch_date)} · Shorts ${c.shorts_9x16 || 0}/${total} · 1:1 ${c.square_1x1 || 0}/${total} · 16:9 ${c.widescreen_rendered || 0}/${total}`;
+
+    $("m-review-val").textContent = `${c.hq_linked || 0} HQ · ${c.catalog_total || 0} всего`;
+    setProgress("p-review", c.hq_linked || 0, total);
+    $("m-plan-val").textContent = `${c.media_1080 || 0} / ${total}`;
+    setProgress("p-plan", c.media_1080 || 0, total);
+    $("m-sound-val").textContent = `${c.sound_configured || 0} / ${total}`;
+    setProgress("p-sound", c.sound_configured || 0, total);
+    $("m-ws-val").textContent = `${c.widescreen_rendered || 0} / ${c.widescreen_approved || 0} одобр.`;
+    setProgress("p-ws", c.widescreen_rendered || 0, total);
+    $("m-shorts-val").textContent = `${c.shorts_9x16 || 0} / ${c.square_1x1 || 0}`;
+    setProgress("p-shorts", c.shorts_9x16 || 0, total);
+    $("m-comp-val").textContent = `${c.compilations || 0}`;
+    setProgress("p-comp", c.compilations || 0, Math.max(1, Math.ceil(total / 7)));
+
+    const pfGrid = $("platformsGrid");
+    pfGrid.innerHTML = "";
+    for (const pf of data.autopilot || []) {
+      const card = document.createElement("article");
+      card.className = "pf-card";
+      const cls = pf.mode === "autopilot" ? "auto" : "manual";
+      const txt = pf.mode === "autopilot" ? "Автопилот" : "Полуавто";
+      const meta = pf.count > 0 ? `<strong>${pf.count}</strong> · до ${formatDateRu(pf.last_date)}` : "Пока пусто";
+      card.innerHTML = `<div class="pf-top"><span class="pf-name">${escapeHtml(pf.name)}</span><span class="pf-badge ${cls}">${txt}</span></div><div class="pf-meta">${escapeHtml(pf.format)} · ${meta}</div>`;
+      pfGrid.appendChild(card);
+    }
+
+    const fGrid = $("foldersGrid");
+    fGrid.innerHTML = "";
+    for (const f of data.folders || []) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "folder-btn";
+      btn.disabled = !f.exists;
+      btn.innerHTML = `<span class="folder-label">${escapeHtml(f.label)}</span><span class="folder-path">${escapeHtml(f.path)}</span>`;
+      btn.addEventListener("click", () => revealPath(f.path));
+      fGrid.appendChild(btn);
+    }
+
+    const dList = $("docsList");
+    dList.innerHTML = "";
+    for (const doc of data.playbooks || []) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "doc-item";
+      btn.innerHTML = `<span class="doc-title">${escapeHtml(doc.title)}</span><span class="doc-file">${escapeHtml(doc.file)}</span>`;
+      btn.addEventListener("click", () => openDoc(doc.path));
+      dList.appendChild(btn);
+    }
+    window.dispatchEvent(new CustomEvent("studio:project-changed", { detail: proj }));
+  }
+
+  async function loadAll() {
+    const [pRes, sRes] = await Promise.all([
+      fetch("/api/projects", { cache: "no-store" }),
+      fetch("/api/hub/summary", { cache: "no-store" }),
+    ]);
+    const pData = await pRes.json();
+    const sData = await sRes.json();
+    const sel = $("projectSelect");
+    sel.innerHTML = "";
+    for (const p of pData.projects || []) {
+      const opt = document.createElement("option");
+      opt.value = p.slug;
+      opt.textContent = p.is_template ? `_template (шаблон)` : `${p.title} (${p.slug})`;
+      if (p.slug === pData.active) opt.selected = true;
+      sel.appendChild(opt);
+    }
+    if (sData.ok) applySummary(sData);
+  }
+
+  $("projectSelect").addEventListener("change", async (e) => {
+    const res = await fetch("/api/projects/select", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug: e.target.value }),
+    });
+    const data = await res.json();
+    if (data.ok && data.summary) {
+      applySummary(data.summary);
+      showToast("Переключено на проект: " + data.active);
+    }
+  });
+
+  $("newProjBtn").addEventListener("click", () => newProjDialog.showModal());
+  $("newProjCloseBtn").addEventListener("click", () => newProjDialog.close());
+  $("docCloseBtn").addEventListener("click", () => docDialog.close());
+  $("docRevealBtn").addEventListener("click", () => currentDocPath && revealPath(currentDocPath));
+  $("docOpenBtn").addEventListener("click", () => currentDocPath && openFile(currentDocPath));
+  for (const d of [docDialog, newProjDialog]) {
+    d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+  }
+
+  $("newProjectForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const payload = {
+      slug: String(fd.get("slug") || "").trim(),
+      title: String(fd.get("title") || "").trim(),
+      handle: String(fd.get("handle") || "").trim(),
+      total_days: Number(fd.get("total_days") || 100),
+      launch_date: String(fd.get("launch_date") || "2027-01-01"),
+      hashtags: String(fd.get("hashtags") || ""),
+    };
+    const res = await fetch("/api/projects/create", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!data.ok) {
+      showToast("Ошибка: " + (data.error || "не удалось создать"));
+      return;
+    }
+    newProjDialog.close();
+    e.target.reset();
+    await loadAll();
+    showToast("Создан проект: " + data.active);
+  });
+
+  $("refreshBtn").addEventListener("click", () => loadAll().then(() => showToast("Статус обновлён")));
+  loadAll().catch(() => { $("summaryLine").textContent = "Сервер студии недоступен"; });
+})();
+</script>
+</body>
+</html>
